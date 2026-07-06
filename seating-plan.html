@@ -17,6 +17,7 @@
             --dark: #1F2937;
             --light: #F9FAFB;
             --wine: #722C46;
+            --accent: #EC4899;
         }
 
         * {
@@ -48,40 +49,36 @@
 
         /* Badge ospiti - trascinabili */
         .guest-badge {
-            background-color: white;
-            border: 2px solid #E5E7EB;
-            border-radius: 0.5rem;
-            padding: 0.5rem 0.75rem;
-            cursor: move;
-            transition: all 0.2s ease;
+            @apply px-3 py-2 rounded-lg bg-white border-2 border-gray-200 cursor-move transition-all duration-200 hover:shadow-lg hover:border-gray-300;
             font-size: 0.875rem;
-        }
-        
-        .guest-badge:hover {
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            border-color: #D1D5DB;
         }
 
         .guest-badge.dragging {
-            opacity: 0.5;
-            box-shadow: 0 0 0 3px var(--gold);
+            @apply opacity-50 ring-2 ring-offset-2;
+            ring-color: var(--gold);
         }
 
         /* Tavolo imperiale */
         .imperial-table {
+            position: relative;
             transition: all 0.3s ease;
         }
 
         .imperial-table:hover {
-            filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.1));
+            filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.15));
         }
 
-        /* Contenitore a scorrimento orizzontale per tavoli molto lunghi */
-        .table-scroll-container {
-            overflow-x: auto;
-            padding-bottom: 1rem;
-            display: block;
-            width: 100%;
+        .imperial-table-body {
+            fill: #FAFAF8;
+            stroke: var(--dark);
+            stroke-width: 2;
+        }
+
+        .imperial-table-accent {
+            fill: none;
+            stroke: var(--gold);
+            stroke-width: 1.5;
+            opacity: 0.7;
         }
 
         /* Sedie */
@@ -89,23 +86,19 @@
             cursor: pointer;
             transition: all 0.2s ease;
             position: relative;
-            min-width: 70px; /* Evita che le sedie si schiaccino troppo nei tavoli lunghi */
         }
 
         .seat-empty {
-            background-color: #F3F4F6;
-            border: 2px dashed #D1D5DB;
-            border-radius: 0.375rem;
+            @apply bg-gray-100 border-2 border-dashed border-gray-300 rounded;
         }
 
         .seat-empty:hover {
-            background-color: #F9FAFB;
-            border-color: #9CA3AF;
+            @apply bg-gray-50 border-gray-400;
         }
 
         .seat-occupied {
-            border: 2px solid var(--wine);
-            border-radius: 0.375rem;
+            @apply bg-gradient-to-br border-2 rounded;
+            border-color: var(--wine);
         }
 
         .seat-occupied:hover {
@@ -113,157 +106,136 @@
         }
 
         .seat-label {
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             font-weight: 600;
             text-align: center;
             height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            word-break: break-all;
-            padding: 4px;
-            line-height: 1.1;
+            word-break: break-word;
+            padding: 2px;
         }
 
         .remove-guest {
-            position: absolute;
-            -top: 0.5rem;
-            -right: 0.5rem;
-            width: 1.25rem;
-            height: 1.25rem;
-            background-color: #EF4444;
-            color: white;
-            border-radius: 9999px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
+            @apply absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs font-bold cursor-pointer transition-all hover:bg-red-600 hover:scale-110;
             opacity: 0;
-            z-index: 10;
         }
 
-        .seat:hover .remove-guest {
+        .seat-occupied:hover .remove-guest {
             opacity: 1;
         }
 
         /* Configurazione tavolo - Modal */
         .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background-color: rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 50;
-        }
-        
-        .modal-overlay.hidden {
-            display: none;
+            @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50;
+            animation: fadeIn 0.2s ease-in-out;
         }
 
         .modal-content {
-            background-color: white;
-            border-radius: 0.75rem;
-            padding: 2rem;
-            width: 100%;
-            max-width: 28rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            @apply bg-white rounded-xl shadow-2xl p-8 w-full max-w-md;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         /* Drag over feedback */
-        .seat.drag-over {
-            box-shadow: 0 0 0 3px var(--gold);
-            background-color: #FEFCE8;
+        .drag-over {
+            @apply ring-2 ring-offset-2 bg-yellow-50;
+            ring-color: var(--gold);
         }
 
         /* Toast notifiche */
         .toast {
-            position: fixed;
-            bottom: 1rem;
-            right: 1rem;
-            background-color: white;
-            border-left-width: 4px;
-            padding: 0.75rem 1.5rem;
-            border-radius: 0.25rem;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            z-index: 50;
-            transition: all 0.3s ease;
+            @apply fixed bottom-4 right-4 bg-white border-l-4 px-6 py-3 rounded shadow-lg z-40;
+            border-color: var(--gold);
+            animation: slideInRight 0.3s ease-out;
         }
 
-        /* Bottoni e Input */
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Bottoni */
         .btn-primary {
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            font-weight: 600;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
+            @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center gap-2;
             background-color: var(--gold);
             color: var(--dark);
         }
 
         .btn-primary:hover {
             background-color: #C19B1A;
-            transform: translateY(-1px);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
         }
 
         .btn-secondary {
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            font-weight: 600;
-            transition: all 0.2s;
-            background-color: #E5E7EB;
-            color: #1F2937;
+            @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200 bg-gray-200 text-gray-800 hover:bg-gray-300;
         }
-        .btn-secondary:hover { background-color: #D1D5DB; }
 
         .btn-danger {
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            font-weight: 600;
-            transition: all 0.2s;
-            background-color: #EF4444;
-            color: white;
-        }
-        .btn-danger:hover { background-color: #DC2626; }
-
-        input[type="text"], input[type="number"], textarea {
-            width: 100%;
-            padding: 0.5rem 0.75rem;
-            border: 2px solid #D1D5DB;
-            border-radius: 0.5rem;
-            outline: none;
-            transition: all 0.2s;
+            @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200 bg-red-500 text-white hover:bg-red-600;
         }
 
-        input[type="text"]:focus, input[type="number"]:focus, textarea:focus {
+        /* Input personalizzato */
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            @apply w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none transition-all duration-200;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
             border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
         }
 
+        /* Grid layout per tavoli */
         .tables-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-            padding: 2rem;
+            @apply grid grid-cols-1 lg:grid-cols-2 gap-8 p-8;
         }
 
+        /* Header elegante */
         .header-accent {
             height: 3px;
-            background: linear-gradient(to right, var(--gold), #722C46, var(--gold));
+            background: linear-gradient(to right, var(--gold), var(--wine), var(--gold));
         }
 
+        /* Sezione vuota */
         .empty-state {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 24rem;
-            color: #9CA3AF;
+            @apply flex flex-col items-center justify-center h-96 text-gray-400;
+        }
+
+        /* Animazione pulse per drag-over */
+        @keyframes pulse-gold {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .pulse-gold {
+            animation: pulse-gold 1.5s ease-in-out infinite;
         }
 
         /* Responsive sidebar */
@@ -279,12 +251,19 @@
                 transform: translateX(-100%);
                 transition: transform 0.3s ease;
             }
-            .sidebar.active { transform: translateX(0); }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
         }
     </style>
 </head>
 <body class="bg-gray-50">
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex h-screen">
         <!-- SIDEBAR SINISTRA -->
         <div class="sidebar w-80 bg-white border-r-2 border-gray-200 shadow-lg flex flex-col overflow-hidden">
             <!-- Header Sidebar -->
@@ -298,7 +277,7 @@
             <div class="flex-1 overflow-y-auto p-6 space-y-6">
                 <!-- Sezione: Aggiungi Tavolo -->
                 <div>
-                    <button onclick="addTable()" class="btn-primary w-full">
+                    <button onclick="addTable()" class="btn-primary w-full gap-2">
                         <span>➕</span>
                         <span>Aggiungi Tavolo</span>
                     </button>
@@ -324,7 +303,7 @@
                         <h3 class="font-semibold text-gray-800">👥 Non Assegnati</h3>
                         <span class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full" id="unassignedCount">0</span>
                     </div>
-                    <div id="unassignedList" class="space-y-2 max-h-64 overflow-y-auto bg-gray-50 p-3 rounded-lg border border-gray-200">
+                    <div id="unassignedList" class="space-y-2 max-h-96 overflow-y-auto bg-gray-50 p-3 rounded-lg border border-gray-200">
                         <p class="text-center text-gray-400 text-sm py-4">Nessun ospite da assegnare</p>
                     </div>
                 </div>
@@ -355,11 +334,13 @@
 
                 <!-- Sezione: Azioni -->
                 <div class="space-y-2 pt-4 border-t border-gray-200">
-                    <button onclick="exportJSON()" class="btn-secondary w-full text-sm flex items-center justify-center gap-2">
-                        <span>📥</span><span>Esporta JSON</span>
+                    <button onclick="exportJSON()" class="btn-secondary w-full text-sm gap-2">
+                        <span>📥</span>
+                        <span>Esporta JSON</span>
                     </button>
-                    <button onclick="clearAll()" class="btn-danger w-full text-sm flex items-center justify-center gap-2">
-                        <span>🗑️</span><span>Cancella Tutto</span>
+                    <button onclick="clearAll()" class="btn-danger w-full text-sm gap-2">
+                        <span>🗑️</span>
+                        <span>Cancella Tutto</span>
                     </button>
                 </div>
             </div>
@@ -370,7 +351,8 @@
             <!-- Header Mobile Toggle -->
             <button 
                 onclick="toggleSidebar()" 
-                class="lg:hidden fixed bottom-4 left-4 z-30 bg-white p-3 rounded-lg shadow-lg border-2 border-[var(--gold)]"
+                class="lg:hidden fixed bottom-4 left-4 z-30 bg-white p-3 rounded-lg shadow-lg border-2"
+                style="border-color: var(--gold);"
             >
                 ☰
             </button>
@@ -395,43 +377,94 @@
                 <!-- Nome Tavolo -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Nome Tavolo</label>
-                    <input type="text" id="tableName" placeholder="Es: Tavolo Reale, Tavolo VIP...">
+                    <input 
+                        type="text" 
+                        id="tableName" 
+                        placeholder="Es: Tavolo Reale, Tavolo VIP..."
+                    >
                 </div>
 
                 <!-- Numero Posti -->
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">Numero Posti Totali</label>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Numero Posti</label>
                     <div class="flex gap-2">
-                        <input type="number" id="tableSeats" placeholder="12" min="2" max="100" class="flex-1">
-                        <div class="text-sm text-gray-500 bg-gray-100 px-3 py-2 rounded-lg flex items-center font-mono">
-                            <span id="seatsPreview">6 + 6</span>
+                        <input 
+                            type="number" 
+                            id="tableSeats" 
+                            placeholder="12"
+                            min="2"
+                            max="50"
+                            class="flex-1"
+                        >
+                        <div class="text-sm text-gray-500 bg-gray-100 px-3 py-2 rounded-lg">
+                            <span id="seatsPreview">6 / 6</span>
                         </div>
                     </div>
-                    <p class="text-xs text-gray-500 mt-1">💡 I posti verranno sempre divisi equamente a specchio (Metà sopra, metà sotto).</p>
+                    <p class="text-xs text-gray-500 mt-1">💡 I posti verranno divisi in modo simmetrico sopra/sotto</p>
                 </div>
 
-                <!-- Colore -->
+                <!-- Preview colore -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Colore Accento</label>
                     <div class="flex gap-2">
-                        <input type="color" id="tableColor" value="#722C46" class="w-12 h-10 cursor-pointer rounded">
-                        <div id="colorPreview" class="flex-1 rounded border-2 text-center py-2 font-semibold text-sm text-white bg-[#722C46] border-[#722C46]">
-                            Anteprima
+                        <input 
+                            type="color" 
+                            id="tableColor" 
+                            value="#722C46"
+                            class="w-12 h-10 cursor-pointer rounded"
+                        >
+                        <div id="colorPreview" class="flex-1 rounded border-2 text-center py-2 font-semibold text-sm" 
+                             style="background-color: #722C46; border-color: #722C46; color: white;">
+                            Preview
                         </div>
                     </div>
+                </div>
+
+                <!-- Sedie per Riga -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Sedie per Riga (Layout)</label>
+                    <div class="flex gap-2">
+                        <input 
+                            type="number" 
+                            id="seatsPerRow" 
+                            placeholder="Auto"
+                            min="2"
+                            max="20"
+                            class="flex-1"
+                        >
+                        <div class="text-sm text-gray-600 bg-gray-100 px-3 py-2 rounded-lg font-semibold whitespace-nowrap">
+                            <span id="seatsPerRowPreview">Auto</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">💡 Lascia vuoto per calcolo automatico. Influenza l'allineamento verticale.</p>
                 </div>
 
                 <!-- Note -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Note (Opzionale)</label>
-                    <textarea id="tableNotes" placeholder="Es: Famiglia sposa..." rows="2"></textarea>
+                    <textarea 
+                        id="tableNotes" 
+                        placeholder="Es: Tavolo principale, sedute preferenziali..."
+                        rows="2"
+                    ></textarea>
                 </div>
 
                 <!-- Pulsanti Azioni -->
                 <div class="flex gap-2 pt-4 border-t border-gray-200">
-                    <button onclick="saveTable()" class="btn-primary flex-1">Salva</button>
-                    <button onclick="closeTableModal()" class="btn-secondary flex-1">Annulla</button>
-                    <button onclick="deleteTable()" class="btn-danger" id="deleteBtn" style="display: none;">Elimina</button>
+                    <button onclick="saveTable()" class="btn-primary flex-1">
+                        Salva
+                    </button>
+                    <button onclick="closeTableModal()" class="btn-secondary flex-1">
+                        Annulla
+                    </button>
+                    <button 
+                        onclick="deleteTable()" 
+                        class="btn-danger" 
+                        id="deleteBtn"
+                        style="display: none;"
+                    >
+                        Elimina
+                    </button>
                 </div>
             </div>
         </div>
@@ -453,13 +486,14 @@
         };
 
         const STORAGE_KEY = 'weddingSeatingPlan';
-        const COLORS = ['#722C46', '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6'];
+        const COLORS = ['#722C46', '#EC4899', '#8B5CF6', '#3B82F6', '#10B981', '#F59E0B', '#EF4444'];
 
         // ============================================
         // INIZIALIZZAZIONE
         // ============================================
         document.addEventListener('DOMContentLoaded', () => {
             loadFromStorage();
+            updateUI();
             setupEventListeners();
             renderTables();
             renderUnassignedGuests();
@@ -468,21 +502,50 @@
 
         function setupEventListeners() {
             document.getElementById('tableSeats').addEventListener('input', (e) => {
-                const totalSeats = parseInt(e.target.value) || 0;
-                const half = Math.floor(totalSeats / 2);
-                // Forza sempre la simmetria pura
-                document.getElementById('seatsPreview').textContent = `${half} + ${half}`;
+                const seats = parseInt(e.target.value) || 0;
+                document.getElementById('seatsPreview').textContent = `${Math.floor(seats/2)} / ${Math.ceil(seats/2)}`;
+                updateSeatsPerRowPreview();
+            });
+
+            document.getElementById('seatsPerRow').addEventListener('input', (e) => {
+                updateSeatsPerRowPreview();
             });
 
             document.getElementById('tableColor').addEventListener('input', (e) => {
-                const preview = document.getElementById('colorPreview');
-                preview.style.backgroundColor = e.target.value;
-                preview.style.borderColor = e.target.value;
+                document.getElementById('colorPreview').style.backgroundColor = e.target.value;
+                document.getElementById('colorPreview').style.borderColor = e.target.value;
             });
 
+            // Tastiera - ESC per chiudere modal
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') closeTableModal();
             });
+        }
+
+        // Calcola il preview del numero di sedie per riga
+        function updateSeatsPerRowPreview() {
+            const seats = parseInt(document.getElementById('tableSeats').value) || 0;
+            const customSeatsPerRow = parseInt(document.getElementById('seatsPerRow').value) || null;
+            const seatsPerSide = Math.floor(seats / 2);
+
+            if (customSeatsPerRow) {
+                const rows = Math.ceil(seatsPerSide / customSeatsPerRow);
+                document.getElementById('seatsPerRowPreview').textContent = `${customSeatsPerRow} col × ${rows} righe`;
+            } else {
+                const autoSeatsPerRow = calculateOptimalSeatsPerRow(seatsPerSide);
+                const rows = Math.ceil(seatsPerSide / autoSeatsPerRow);
+                document.getElementById('seatsPerRowPreview').textContent = `Auto: ${autoSeatsPerRow} col × ${rows} righe`;
+            }
+        }
+
+        // Calcola il numero ottimale di sedie per riga
+        function calculateOptimalSeatsPerRow(seatsPerSide) {
+            if (seatsPerSide <= 0) return 1;
+            
+            // Preferisce un layout il più quadrato possibile
+            // Ma massimo 15 colonne
+            const sqrt = Math.round(Math.sqrt(seatsPerSide));
+            return Math.max(2, Math.min(sqrt, 15));
         }
 
         // ============================================
@@ -491,16 +554,17 @@
         function addTable() {
             const newTable = {
                 id: appState.nextTableId++,
-                name: `Tavolo Imperiale ${appState.tables.length + 1}`,
-                seats: 12, // Default 6 sopra e 6 sotto
+                name: `Tavolo ${appState.tables.length + 1}`,
+                seats: 12,
                 color: COLORS[appState.tables.length % COLORS.length],
                 notes: '',
+                seatsPerRow: null, // null = auto-calculate
                 guestAssignments: {} // {seatIndex: guestName}
             };
             
             appState.tables.push(newTable);
-            saveToStorage();
             openTableModal(newTable.id);
+            saveToStorage();
         }
 
         function openTableModal(tableId) {
@@ -512,16 +576,18 @@
                 document.getElementById('tableSeats').value = table.seats;
                 document.getElementById('tableColor').value = table.color;
                 document.getElementById('tableNotes').value = table.notes;
+                document.getElementById('seatsPerRow').value = table.seatsPerRow || '';
                 
-                const half = Math.floor(table.seats / 2);
-                document.getElementById('seatsPreview').textContent = `${half} + ${half}`;
+                // Aggiorna preview
+                document.getElementById('seatsPreview').textContent = `${Math.floor(table.seats/2)} / ${Math.ceil(table.seats/2)}`;
+                document.getElementById('colorPreview').style.backgroundColor = table.color;
+                document.getElementById('colorPreview').style.borderColor = table.color;
+                updateSeatsPerRowPreview();
                 
-                const preview = document.getElementById('colorPreview');
-                preview.style.backgroundColor = table.color;
-                preview.style.borderColor = table.color;
-                
-                document.getElementById('deleteBtn').style.display = 'block';
+                // Mostra bottone elimina se è una modifica
+                document.getElementById('deleteBtn').style.display = tableId ? 'block' : 'none';
             }
+            
             document.getElementById('tableModal').classList.remove('hidden');
         }
 
@@ -533,24 +599,25 @@
         function saveTable() {
             const tableId = appState.currentEditTableId;
             const table = appState.tables.find(t => t.id === tableId);
+            
             if (!table) return;
             
             const name = document.getElementById('tableName').value.trim();
-            let seats = parseInt(document.getElementById('tableSeats').value) || 0;
+            const seats = parseInt(document.getElementById('tableSeats').value);
+            const seatsPerRow = parseInt(document.getElementById('seatsPerRow').value) || null;
             
             if (!name) {
                 showToast('⚠️ Inserisci il nome del tavolo', 'error');
                 return;
             }
-
-            // Assicuriamoci che sia pari per mantenere il fronte-retro perfetto
-            if (seats % 2 !== 0) {
-                seats = seats - (seats % 2);
-                showToast(`📏 Arrotondato a ${seats} posti per simmetria fronte-retro.`, 'info');
+            
+            if (seats < 2 || seats > 50) {
+                showToast('⚠️ Il numero di posti deve essere tra 2 e 50', 'error');
+                return;
             }
             
-            if (seats < 2 || seats > 100) {
-                showToast('⚠️ I posti devono essere compresi tra 2 e 100', 'error');
+            if (seatsPerRow && (seatsPerRow < 2 || seatsPerRow > 20)) {
+                showToast('⚠️ Sedie per riga deve essere tra 2 e 20', 'error');
                 return;
             }
             
@@ -558,32 +625,41 @@
             table.seats = seats;
             table.color = document.getElementById('tableColor').value;
             table.notes = document.getElementById('tableNotes').value;
+            table.seatsPerRow = seatsPerRow;
             
-            // Rimozione ospiti se il tavolo è stato ridotto
-            Object.keys(table.guestAssignments).forEach(seatIdx => {
-                if (parseInt(seatIdx) >= seats) {
-                    const guest = table.guestAssignments[seatIdx];
-                    if (!appState.guests.includes(guest)) appState.guests.push(guest);
-                    delete table.guestAssignments[seatIdx];
+            // Se il numero di posti è diminuito, rimuovi assegnazioni in eccesso
+            const maxSeatIndex = seats - 1;
+            for (let i = maxSeatIndex + 1; i < 100; i++) {
+                if (table.guestAssignments[i]) {
+                    const guest = table.guestAssignments[i];
+                    delete table.guestAssignments[i];
+                    if (!appState.guests.includes(guest)) {
+                        appState.guests.push(guest);
+                    }
                 }
-            });
+            }
             
             saveToStorage();
             renderTables();
             renderUnassignedGuests();
             updateStats();
             closeTableModal();
-            showToast('✅ Tavolo salvato', 'success');
+            showToast('✅ Tavolo aggiornato', 'success');
         }
 
         function deleteTable() {
-            if (!confirm('Eliminare il tavolo? Gli ospiti torneranno nell\'elenco dei non assegnati.')) return;
+            if (!confirm('Sei sicuro di voler eliminare questo tavolo? Gli ospiti assegnati torneranno nel non assegnati.')) {
+                return;
+            }
             
             const table = appState.tables.find(t => t.id === appState.currentEditTableId);
             if (!table) return;
             
+            // Riporta ospiti nei non assegnati
             Object.values(table.guestAssignments).forEach(guest => {
-                if (!appState.guests.includes(guest)) appState.guests.push(guest);
+                if (!appState.guests.includes(guest)) {
+                    appState.guests.push(guest);
+                }
             });
             
             appState.tables = appState.tables.filter(t => t.id !== appState.currentEditTableId);
@@ -592,26 +668,27 @@
             renderUnassignedGuests();
             updateStats();
             closeTableModal();
-            showToast('🗑️ Tavolo rimosso', 'info');
+            showToast('🗑️ Tavolo eliminato', 'success');
         }
 
         // ============================================
-        // GESTIONE OSPITI & DRAG AND DROP
+        // GESTIONE OSPITI
         // ============================================
         function importGuests() {
             const input = document.getElementById('guestInput').value.trim();
+            
             if (!input) {
-                showToast('⚠️ Incolla una lista di nomi', 'error');
+                showToast('⚠️ Incolla i nomi degli ospiti', 'error');
                 return;
             }
             
             const newGuests = input
                 .split('\n')
                 .map(g => g.trim())
-                .filter(g => g.length > 0 && !appState.guests.includes(g) && !isAssignedAnywhere(g));
+                .filter(g => g.length > 0 && !appState.guests.includes(g));
             
             if (newGuests.length === 0) {
-                showToast('⚠️ Nessun nome nuovo rilevato', 'info');
+                showToast('⚠️ Nessun ospite nuovo da aggiungere', 'info');
                 return;
             }
             
@@ -620,93 +697,103 @@
             saveToStorage();
             renderUnassignedGuests();
             updateStats();
-            showToast(`👥 Importati ${newGuests.length} ospiti`, 'success');
+            showToast(`✅ ${newGuests.length} ospiti aggiunti`, 'success');
         }
 
-        function isAssignedAnywhere(guestName) {
-            return appState.tables.some(t => Object.values(t.guestAssignments).includes(guestName));
-        }
-
-        function removeGuest(guestName) {
-            appState.guests = appState.guests.filter(g => g !== guestName);
+        function removeGuest(guest) {
+            appState.guests = appState.guests.filter(g => g !== guest);
+            
+            // Rimuovi da tutti i tavoli
             appState.tables.forEach(table => {
-                Object.keys(table.guestAssignments).forEach(idx => {
-                    if (table.guestAssignments[idx] === guestName) delete table.guestAssignments[idx];
+                Object.keys(table.guestAssignments).forEach(seatIdx => {
+                    if (table.guestAssignments[seatIdx] === guest) {
+                        delete table.guestAssignments[seatIdx];
+                    }
                 });
             });
+            
             saveToStorage();
             renderTables();
             renderUnassignedGuests();
             updateStats();
         }
 
-        function makeGuestDraggable(element, guestName, source, fromTableId = null, fromSeatIdx = null) {
+        // ============================================
+        // DRAG AND DROP
+        // ============================================
+        function makeGuestDraggable(element, guestName) {
             element.draggable = true;
+            
             element.addEventListener('dragstart', (e) => {
-                e.dataTransfer.setData('text/plain', guestName);
-                e.dataTransfer.setData('source', source);
-                if (fromTableId !== null) e.dataTransfer.setData('fromTableId', fromTableId);
-                if (fromSeatIdx !== null) e.dataTransfer.setData('fromSeatIdx', fromSeatIdx);
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('guestName', guestName);
+                e.dataTransfer.setData('source', 'unassigned');
                 element.classList.add('dragging');
             });
-            element.addEventListener('dragend', () => element.classList.remove('dragging'));
+            
+            element.addEventListener('dragend', (e) => {
+                element.classList.remove('dragging');
+                document.querySelectorAll('.drag-over').forEach(el => {
+                    el.classList.remove('drag-over');
+                });
+            });
         }
 
-        function makeSeatDroppable(element, targetTableId, targetSeatIndex) {
+        function makeSeatDroppable(element, tableId, seatIndex) {
             element.addEventListener('dragover', (e) => {
                 e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
                 element.classList.add('drag-over');
             });
-
-            element.addEventListener('dragleave', () => element.classList.remove('drag-over'));
-
+            
+            element.addEventListener('dragleave', (e) => {
+                element.classList.remove('drag-over');
+            });
+            
             element.addEventListener('drop', (e) => {
                 e.preventDefault();
                 element.classList.remove('drag-over');
                 
-                const guestName = e.dataTransfer.getData('text/plain');
+                const guestName = e.dataTransfer.getData('guestName');
                 const source = e.dataTransfer.getData('source');
                 
                 if (!guestName) return;
-
-                const targetTable = appState.tables.find(t => t.id === targetTableId);
-                const oldOccupant = targetTable.guestAssignments[targetSeatIndex];
-
-                if (source === 'unassigned') {
-                    // Da lista a sedia
-                    if (oldOccupant) {
-                        appState.guests.push(oldOccupant); // Rimetti il vecchio nei non assegnati
+                
+                const table = appState.tables.find(t => t.id === tableId);
+                if (!table) return;
+                
+                // Se il posto è occupato, scambia
+                if (table.guestAssignments[seatIndex]) {
+                    const occupiedGuest = table.guestAssignments[seatIndex];
+                    
+                    if (source === 'unassigned') {
+                        table.guestAssignments[seatIndex] = guestName;
+                        appState.guests = appState.guests.filter(g => g !== guestName);
+                        if (!appState.guests.includes(occupiedGuest)) {
+                            appState.guests.push(occupiedGuest);
+                        }
                     }
-                    targetTable.guestAssignments[targetSeatIndex] = guestName;
+                } else {
+                    // Posto vuoto - assegna
+                    table.guestAssignments[seatIndex] = guestName;
                     appState.guests = appState.guests.filter(g => g !== guestName);
-                } else if (source === 'table') {
-                    // Muovi da un tavolo/sedia ad un altro tavolo/sedia (Scambio Diretto)
-                    const fromTableId = parseInt(e.dataTransfer.getData('fromTableId'));
-                    const fromSeatIdx = parseInt(e.dataTransfer.getData('fromSeatIdx'));
-                    const fromTable = appState.tables.find(t => t.id === fromTableId);
-
-                    if (oldOccupant) {
-                        // Se la destinazione era occupata, facciamo lo scambio a specchio
-                        fromTable.guestAssignments[fromSeatIdx] = oldOccupant;
-                    } else {
-                        delete fromTable.guestAssignments[fromSeatIdx];
-                    }
-                    targetTable.guestAssignments[targetSeatIndex] = guestName;
                 }
-
+                
                 saveToStorage();
                 renderTables();
                 renderUnassignedGuests();
                 updateStats();
+                showToast(`✅ ${guestName} assegnato`, 'success');
             });
         }
 
         function unassignGuest(tableId, seatIndex) {
             const table = appState.tables.find(t => t.id === tableId);
             if (!table) return;
+            
             const guest = table.guestAssignments[seatIndex];
             if (!guest) return;
-
+            
             delete table.guestAssignments[seatIndex];
             appState.guests.push(guest);
             
@@ -714,201 +801,241 @@
             renderTables();
             renderUnassignedGuests();
             updateStats();
+            showToast(`↩️ ${guest} rimosso`, 'info');
         }
 
         // ============================================
-        // RENDERING (LAYOUT IMPERIALE PURO COERENTE)
+        // RENDERING
         // ============================================
         function renderUnassignedGuests() {
             const container = document.getElementById('unassignedList');
             document.getElementById('unassignedCount').textContent = appState.guests.length;
             
             if (appState.guests.length === 0) {
-                container.innerHTML = '<p class="text-center text-gray-400 text-sm py-4">🎉 Tutti gli ospiti sono assegnati!</p>';
+                container.innerHTML = '<p class="text-center text-gray-400 text-sm py-4">🎉 Tutti assegnati!</p>';
                 return;
             }
             
-            container.innerHTML = appState.guests.map(guest => {
-                const safeName = guest.replace(/'/g, "\\'");
-                return `
-                    <div class="guest-badge flex justify-between items-center" id="guest-list-${btoa(encodeURIComponent(guest))}">
-                        <span class="truncate font-medium text-gray-700">👤 ${guest}</span>
-                        <button onclick="removeGuest('${safeName}')" class="text-xs text-red-400 hover:text-red-600 font-bold ml-2">✕</button>
-                    </div>
-                `;
-            }).join('');
+            container.innerHTML = appState.guests.map(guest => `
+                <div class="guest-badge flex justify-between items-center" id="guest-${guest}">
+                    <span>👤 ${guest}</span>
+                    <button onclick="removeGuest('${guest.replace(/'/g, "\\'")}')" class="text-xs text-red-500 hover:text-red-700 font-bold">
+                        ✕
+                    </button>
+                </div>
+            `).join('');
             
             appState.guests.forEach(guest => {
-                const el = document.getElementById(`guest-list-${btoa(encodeURIComponent(guest))}`);
-                if (el) makeGuestDraggable(el, guest, 'unassigned');
+                makeGuestDraggable(document.getElementById(`guest-${guest}`), guest);
             });
         }
 
         function renderTables() {
             const container = document.getElementById('tablesContainer');
+            
             if (appState.tables.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state">
                         <div class="text-6xl mb-4">🪑</div>
                         <h2 class="text-2xl font-bold text-gray-800 mb-2">Nessun Tavolo Creato</h2>
-                        <p class="text-gray-500">Usa il tasto "Aggiungi Tavolo" nella barra a sinistra</p>
-                    </div>`;
+                        <p class="text-gray-500 text-center">Inizia cliccando su "Aggiungi Tavolo" nella sidebar</p>
+                    </div>
+                `;
                 return;
             }
             
             container.innerHTML = appState.tables.map(table => {
-                const halfSeats = Math.floor(table.seats / 2);
+                // Calcola il numero ottimale di sedie per riga
+                const seatsPerSide = Math.floor(table.seats / 2);
+                const seatsPerRow = table.seatsPerRow || calculateOptimalSeatsPerRow(seatsPerSide);
+                const gridStyle = `display: grid; grid-template-columns: repeat(${seatsPerRow}, 1fr); gap: 8px;`;
                 
-                // Generazione colonne CSS inline basate ESATTAMENTE sulla metà dei posti totali
-                const gridStyle = `display: grid; grid-template-columns: repeat(${halfSeats}, minmax(110px, 1fr)); gap: 12px;`;
-                
-                // Creiamo l'HTML per il Lato Sopra (Indici da 0 a metà)
-                let topRowHTML = '';
-                for (let i = 0; i < halfSeats; i++) {
-                    const guest = table.guestAssignments[i] || '';
-                    topRowHTML += renderSeatHTML(table, i, guest);
-                }
-
-                // Creiamo l'HTML per il Lato Sotto (Indici da metà a fine)
-                // Nota: Manteniamo lo stesso ordine da sinistra a destra così chi è a indice 0 ha di fronte l'indice corrispondente sotto
-                let bottomRowHTML = '';
-                for (let i = 0; i < halfSeats; i++) {
-                    const seatIndex = halfSeats + i;
-                    const guest = table.guestAssignments[seatIndex] || '';
-                    bottomRowHTML += renderSeatHTML(table, seatIndex, guest);
-                }
-
                 return `
-                <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 imperial-table" style="border-color: ${table.color};">
-                    <div class="flex items-center justify-between mb-4">
+                <div class="bg-white rounded-xl shadow-lg p-8 imperial-table">
+                    <!-- Header Tavolo -->
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b-2" style="border-color: ${table.color};">
                         <div>
-                            <h2 class="text-xl font-bold text-gray-800">${table.name}</h2>
-                            ${table.notes ? `<p class="text-xs text-gray-500">📝 ${table.notes}</p>` : ''}
+                            <h2 class="text-2xl font-bold text-gray-800">${table.name}</h2>
+                            ${table.notes ? `<p class="text-sm text-gray-500 mt-1">📝 ${table.notes}</p>` : ''}
                         </div>
-                        <button onclick="openTableModal(${table.id})" class="p-2 rounded-md hover:bg-gray-100 text-sm">⚙️ Modifica</button>
+                        <button 
+                            onclick="openTableModal(${table.id})" 
+                            class="p-3 rounded-lg transition-all hover:scale-110"
+                            style="background-color: ${table.color}20; color: ${table.color};"
+                        >
+                            ⚙️
+                        </button>
                     </div>
 
-                    <!-- Layout Scorrimento Orizzontale per Tavoli Grandi -->
-                    <div class="table-scroll-container">
-                        <div class="flex flex-col gap-3 min-w-max p-2 bg-gray-50 rounded-xl border border-gray-100">
-                            
-                            <!-- ⬆️ LATO SOPRA -->
-                            <div style="${gridStyle}">
-                                ${topRowHTML}
-                            </div>
-                            
-                            <!-- IL TAVOLO REALE (Rappresentazione Visiva del Legno) -->
-                            <div class="h-8 rounded-md flex items-center justify-center text-xs font-serif italic text-white tracking-widest shadow-inner" 
-                                 style="background: linear-gradient(to right, ${table.color}, ${table.color}CC); border: 1px solid rgba(0,0,0,0.1);">
-                                Spazio Centrotavola & Decorazioni
-                            </div>
-                            
-                            <!-- ⬇️ LATO SOTTO -->
-                            <div style="${gridStyle}">
-                                ${bottomRowHTML}
-                            </div>
-                            
+                    <!-- Sezione: Lato Sopra -->
+                    <div class="mb-8">
+                        <h3 class="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">⬆️ Lato Sopra (${Math.floor(table.seats/2)} posti)</h3>
+                        <div style="${gridStyle}">
+                            ${Array.from({length: Math.floor(table.seats/2)}).map((_, i) => {
+                                const guestName = table.guestAssignments[i] || '';
+                                return `
+                                    <div 
+                                        class="seat h-16 seat-${guestName ? 'occupied' : 'empty'}"
+                                        style="${guestName ? `background: linear-gradient(135deg, ${table.color}33, ${table.color}66); border-color: ${table.color};` : ''}"
+                                        id="seat-${table.id}-${i}"
+                                    >
+                                        <div class="seat-label" style="color: ${guestName ? table.color : ''};">
+                                            ${guestName || `<span class="text-gray-300">—</span>`}
+                                        </div>
+                                        ${guestName ? `<div class="remove-guest" onclick="unassignGuest(${table.id}, ${i})">✕</div>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
                     </div>
 
-                    <div class="mt-3 flex justify-between text-xs font-medium text-gray-400">
-                        <span>Posti occupati: ${Object.keys(table.guestAssignments).length} / ${table.seats}</span>
-                        <span>Allineamento specchio attivo (Frontale)</span>
+                    <!-- Sezione: Lato Sotto -->
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">⬇️ Lato Sotto (${Math.ceil(table.seats/2)} posti)</h3>
+                        <div style="${gridStyle}">
+                            ${Array.from({length: Math.ceil(table.seats/2)}).map((_, i) => {
+                                const seatIndex = Math.floor(table.seats/2) + i;
+                                const guestName = table.guestAssignments[seatIndex] || '';
+                                return `
+                                    <div 
+                                        class="seat h-16 seat-${guestName ? 'occupied' : 'empty'}"
+                                        style="${guestName ? `background: linear-gradient(135deg, ${table.color}33, ${table.color}66); border-color: ${table.color};` : ''}"
+                                        id="seat-${table.id}-${seatIndex}"
+                                    >
+                                        <div class="seat-label" style="color: ${guestName ? table.color : ''};">
+                                            ${guestName || `<span class="text-gray-300">—</span>`}
+                                        </div>
+                                        ${guestName ? `<div class="remove-guest" onclick="unassignGuest(${table.id}, ${seatIndex})">✕</div>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Info Tavolo -->
+                    <div class="mt-6 pt-4 border-t border-gray-200 flex justify-between text-xs text-gray-500">
+                        <span>Posti: ${Object.keys(table.guestAssignments).length} / ${table.seats}</span>
+                        <span>Riempimento: ${Math.round(Object.keys(table.guestAssignments).length / table.seats * 100)}%</span>
                     </div>
                 </div>
-                `;
-            }).join('');
-
-            // Collega i nodi JS per Drag & Drop sia per le sedie che per spostare gli ospiti già seduti
+            `}).join('');
+            
+            // Setup drop zones per tutte le sedie
             appState.tables.forEach(table => {
                 for (let i = 0; i < table.seats; i++) {
-                    const seatEl = document.getElementById(`seat-${table.id}-${i}`);
-                    if (seatEl) {
-                        makeSeatDroppable(seatEl, table.id, i);
-                        const occupant = table.guestAssignments[i];
-                        if (occupant) {
-                            makeGuestDraggable(seatEl, occupant, 'table', table.id, i);
-                        }
+                    const seatElement = document.getElementById(`seat-${table.id}-${i}`);
+                    if (seatElement) {
+                        makeSeatDroppable(seatElement, table.id, i);
                     }
                 }
             });
         }
 
-        function renderSeatHTML(table, seatIndex, guestName) {
-            const isOccupied = guestName !== '';
-            const safeGuestName = guestName.replace(/'/g, "\\'");
-            
-            let seatStyle = '';
-            if (isOccupied) {
-                // Sfondo chiaro con colore di accento per gli ospiti seduti
-                seatStyle = `background-color: ${table.color}15; border-color: ${table.color}; color: ${table.color};`;
-            }
-
-            return `
-                <div 
-                    id="seat-${table.id}-${seatIndex}" 
-                    class="seat h-14 flex items-center justify-center p-1 ${isOccupied ? 'seat-occupied' : 'seat-empty'}"
-                    style="${seatStyle}"
-                    title="${isOccupied ? guestName : 'Posto Vuoto'}"
-                >
-                    <div class="seat-label truncate select-none">
-                        ${isOccupied ? `👤 ${guestName}` : `<span class="text-gray-300 font-mono text-xs">${seatIndex + 1}</span>`}
-                    </div>
-                    ${isOccupied ? `<div class="remove-guest" onclick="event.stopPropagation(); unassignGuest(${table.id}, ${seatIndex})">✕</div>` : ''}
-                </div>
-            `;
-        }
-
         // ============================================
-        // CALCOLI, STORAGE ED ESPORTAZIONE
+        // STATISTICHE E UI
         // ============================================
         function updateStats() {
             document.getElementById('tablesCount').textContent = appState.tables.length;
+            document.getElementById('totalGuests').textContent = 
+                appState.guests.length + 
+                appState.tables.reduce((sum, t) => sum + Object.keys(t.guestAssignments).length, 0);
             
-            const assignedCount = appState.tables.reduce((sum, t) => sum + Object.keys(t.guestAssignments).length, 0);
-            const totalCount = appState.guests.length + assignedCount;
-            document.getElementById('totalGuests').textContent = totalCount;
+            const totalSeats = appState.tables.reduce((sum, t) => sum + t.seats, 0);
+            const assignedSeats = appState.tables.reduce((sum, t) => sum + Object.keys(t.guestAssignments).length, 0);
+            document.getElementById('availableSeats').textContent = totalSeats;
             
-            const totalAvailableSeats = appState.tables.reduce((sum, t) => sum + t.seats, 0);
-            document.getElementById('availableSeats').textContent = totalAvailableSeats;
-            
-            const percentage = totalAvailableSeats > 0 ? Math.round((assignedCount / totalAvailableSeats) * 100) : 0;
-            document.getElementById('fillPercentage').textContent = `${percentage}%`;
+            const fillPercentage = totalSeats > 0 ? Math.round(assignedSeats / totalSeats * 100) : 0;
+            document.getElementById('fillPercentage').textContent = fillPercentage + '%';
+        }
+
+        function updateUI() {
+            updateStats();
         }
 
         function toggleSidebar() {
             document.querySelector('.sidebar').classList.toggle('active');
         }
 
+        // ============================================
+        // STORAGE
+        // ============================================
         function saveToStorage() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         }
 
         function loadFromStorage() {
-            const data = localStorage.getItem(STORAGE_KEY);
-            if (data) {
-                try { appState = JSON.parse(data); } catch(e) { console.error(e); }
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    appState = JSON.parse(stored);
+                } catch (e) {
+                    console.error('Errore caricamento storage', e);
+                    appState = {
+                        tables: [],
+                        guests: [],
+                        nextTableId: 1,
+                        currentEditTableId: null,
+                    };
+                }
             }
         }
 
+        // ============================================
+        // EXPORT E UTILITÀ
+        // ============================================
+        function exportJSON() {
+            const exportData = {
+                exportDate: new Date().toISOString(),
+                totalGuests: appState.guests.length + appState.tables.reduce((sum, t) => sum + Object.keys(t.guestAssignments).length, 0),
+                tables: appState.tables.map(table => ({
+                    name: table.name,
+                    totalSeats: table.seats,
+                    seatLayout: {
+                        top: Math.floor(table.seats / 2),
+                        bottom: Math.ceil(table.seats / 2)
+                    },
+                    assignments: Object.entries(table.guestAssignments).map(([seatIdx, guest]) => ({
+                        seat: parseInt(seatIdx) + 1,
+                        side: parseInt(seatIdx) < Math.floor(table.seats/2) ? 'top' : 'bottom',
+                        guest: guest
+                    })),
+                    notes: table.notes
+                })),
+                unassignedGuests: appState.guests
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `wedding-seating-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showToast('📥 File esportato', 'success');
+        }
+
         function clearAll() {
-            if (!confirm('Vuoi davvero svuotare l\'applicazione di tutti i dati salvati?')) return;
-            localStorage.removeItem(STORAGE_KEY);
-            appState = { tables: [], guests: [], nextTableId: 1, currentEditTableId: null };
+            if (!confirm('Sei sicuro? Tutti i dati verranno eliminati.')) {
+                return;
+            }
+            
+            appState = {
+                tables: [],
+                guests: [],
+                nextTableId: 1,
+                currentEditTableId: null,
+            };
+            
+            saveToStorage();
             renderTables();
             renderUnassignedGuests();
             updateStats();
-            showToast('🗑️ Database ripulito', 'info');
-        }
-
-        function exportJSON() {
-            const blob = new Blob([JSON.stringify(appState, null, 2)], {type: 'application/json'});
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `wedding-seating-imperial-${new Date().toISOString().split('T')[0]}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
+            showToast('🗑️ Dati cancellati', 'info');
         }
 
         function showToast(message, type = 'info') {
@@ -917,15 +1044,23 @@
             toast.className = 'toast';
             toast.textContent = message;
             
-            if (type === 'success') toast.style.borderLeftColor = '#10B981';
-            else if (type === 'error') toast.style.borderLeftColor = '#EF4444';
-            else toast.style.borderLeftColor = '#3B82F6';
+            const colorMap = {
+                success: { border: '#10B981', text: '#059669' },
+                error: { border: '#EF4444', text: '#DC2626' },
+                info: { border: '#3B82F6', text: '#1D4ED8' }
+            };
+            
+            const colors = colorMap[type] || colorMap.info;
+            toast.style.borderColor = colors.border;
+            toast.style.color = colors.text;
             
             container.appendChild(toast);
+            
             setTimeout(() => {
                 toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
                 setTimeout(() => toast.remove(), 300);
-            }, 3500);
+            }, 3000);
         }
     </script>
 </body>
