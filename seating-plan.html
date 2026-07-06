@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Seating Planner - Tavoli Imperiali</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts - Georgia e Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Georgia:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --wine: #722C46;
+            --accent: #EC4899;
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Georgia', serif;
+        }
+
+        /* Scroll personalizzato */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--light);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C19B1A;
+        }
+
+        /* Badge ospiti - trascinabili */
+        .guest-badge {
+            @apply px-3 py-2 rounded-lg bg-white border-2 border-gray-200 cursor-move transition-all duration-200 hover:shadow-lg hover:border-gray-300;
+            font-size: 0.875rem;
+        }
+
+        .guest-badge.dragging {
+            @apply opacity-50 ring-2 ring-offset-2;
+            ring-color: var(--gold);
+        }
+
+        /* Tavolo imperiale */
+        .imperial-table {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .imperial-table:hover {
+            filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.15));
+        }
+
+        .imperial-table-body {
+            fill: #FAFAF8;
+            stroke: var(--dark);
+            stroke-width: 2;
+        }
+
+        .imperial-table-accent {
+            fill: none;
+            stroke: var(--gold);
+            stroke-width: 1.5;
+            opacity: 0.7;
+        }
+
+        /* Sedie */
+        .seat {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .seat-empty {
+            @apply bg-gray-100 border-2 border-dashed border-gray-300 rounded;
+        }
+
+        .seat-empty:hover {
+            @apply bg-gray-50 border-gray-400;
+        }
+
+        .seat-occupied {
+            @apply bg-gradient-to-br border-2 rounded;
+            border-color: var(--wine);
+        }
+
+        .seat-occupied:hover {
+            filter: brightness(0.95);
+        }
+
+        .seat-label {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-align: center;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+            padding: 2px;
+        }
+
+        .remove-guest {
+            @apply absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs font-bold cursor-pointer transition-all hover:bg-red-600 hover:scale-110;
+            opacity: 0;
+        }
+
+        .seat-occupied:hover .remove-guest {
+            opacity: 1;
+        }
+
+        /* Configurazione tavolo - Modal */
+        .modal-overlay {
+            @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .modal-content {
+            @apply bg-white rounded-xl shadow-2xl p-8 w-full max-w-md;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Drag over feedback */
+        .drag-over {
+            @apply ring-2 ring-offset-2 bg-yellow-50;
+            ring-color: var(--gold);
+        }
+
+        /* Toast notifiche */
+        .toast {
+            @apply fixed bottom-4 right-4 bg-white border-l-4 px-6 py-3 rounded shadow-lg z-40;
+            border-color: var(--gold);
+            animation: slideInRight 0.3s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Bottoni */
+        .btn-primary {
+            @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center gap-2;
+            background-color: var(--gold);
+            color: var(--dark);
+        }
+
+        .btn-primary:hover {
+            background-color: #C19B1A;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-secondary {
+            @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200 bg-gray-200 text-gray-800 hover:bg-gray-300;
+        }
+
+        .btn-danger {
+            @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200 bg-red-500 text-white hover:bg-red-600;
+        }
+
+        /* Input personalizzato */
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            @apply w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none transition-all duration-200;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        textarea:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        /* Grid layout per tavoli */
+        .tables-grid {
+            @apply grid grid-cols-1 lg:grid-cols-2 gap-8 p-8;
+        }
+
+        /* Header elegante */
+        .header-accent {
+            height: 3px;
+            background: linear-gradient(to right, var(--gold), var(--wine), var(--gold));
+        }
+
+        /* Sezione vuota */
+        .empty-state {
+            @apply flex flex-col items-center justify-center h-96 text-gray-400;
+        }
+
+        /* Animazione pulse per drag-over */
+        @keyframes pulse-gold {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .pulse-gold {
+            animation: pulse-gold 1.5s ease-in-out infinite;
+        }
+
+        /* Responsive sidebar */
+        @media (max-width: 1024px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100%;
+                width: 280px;
+                background: white;
+                z-index: 40;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- SIDEBAR SINISTRA -->
+        <div class="sidebar w-80 bg-white border-r-2 border-gray-200 shadow-lg flex flex-col overflow-hidden">
+            <!-- Header Sidebar -->
+            <div class="bg-gradient-to-r from-gray-900 to-gray-800 text-white p-6">
+                <h1 class="text-2xl font-bold mb-1">Wedding Seating</h1>
+                <p class="text-gray-300 text-sm">Tavoli Imperiali</p>
+                <div class="header-accent mt-4"></div>
+            </div>
+
+            <!-- Contenuto Scrollabile -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+                <!-- Sezione: Aggiungi Tavolo -->
+                <div>
+                    <button onclick="addTable()" class="btn-primary w-full gap-2">
+                        <span>➕</span>
+                        <span>Aggiungi Tavolo</span>
+                    </button>
+                </div>
+
+                <!-- Sezione: Importa Ospiti -->
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                    <h3 class="font-semibold text-gray-800 mb-2 text-sm">📋 Importa Ospiti</h3>
+                    <textarea 
+                        id="guestInput" 
+                        placeholder="Incolla i nomi degli ospiti&#10;(uno per riga)"
+                        class="text-xs"
+                        rows="4"
+                    ></textarea>
+                    <button onclick="importGuests()" class="btn-primary w-full mt-2 text-sm">
+                        Importa
+                    </button>
+                </div>
+
+                <!-- Sezione: Ospiti Non Assegnati -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-semibold text-gray-800">👥 Non Assegnati</h3>
+                        <span class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full" id="unassignedCount">0</span>
+                    </div>
+                    <div id="unassignedList" class="space-y-2 max-h-96 overflow-y-auto bg-gray-50 p-3 rounded-lg border border-gray-200">
+                        <p class="text-center text-gray-400 text-sm py-4">Nessun ospite da assegnare</p>
+                    </div>
+                </div>
+
+                <!-- Sezione: Statistiche -->
+                <div class="bg-gradient-to-br from-gray-100 to-gray-50 p-4 rounded-lg border border-gray-200">
+                    <h3 class="font-semibold text-gray-800 mb-3 text-sm">📊 Statistiche</h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Tavoli creati:</span>
+                            <span class="font-bold text-gray-800" id="tablesCount">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Ospiti totali:</span>
+                            <span class="font-bold text-gray-800" id="totalGuests">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Posti disponibili:</span>
+                            <span class="font-bold text-gray-800" id="availableSeats">0</span>
+                        </div>
+                        <div class="h-px bg-gray-300 my-2"></div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Percentuale riempimento:</span>
+                            <span class="font-bold" id="fillPercentage">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sezione: Azioni -->
+                <div class="space-y-2 pt-4 border-t border-gray-200">
+                    <button onclick="exportJSON()" class="btn-secondary w-full text-sm gap-2">
+                        <span>📥</span>
+                        <span>Esporta JSON</span>
+                    </button>
+                    <button onclick="clearAll()" class="btn-danger w-full text-sm gap-2">
+                        <span>🗑️</span>
+                        <span>Cancella Tutto</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AREA CANVAS PRINCIPALE -->
+        <div class="main-content flex-1 overflow-auto bg-gradient-to-b from-gray-50 to-white relative">
+            <!-- Header Mobile Toggle -->
+            <button 
+                onclick="toggleSidebar()" 
+                class="lg:hidden fixed bottom-4 left-4 z-30 bg-white p-3 rounded-lg shadow-lg border-2"
+                style="border-color: var(--gold);"
+            >
+                ☰
+            </button>
+
+            <!-- Tavoli Container -->
+            <div id="tablesContainer" class="tables-grid">
+                <div class="empty-state">
+                    <div class="text-6xl mb-4">🪑</div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Nessun Tavolo Creato</h2>
+                    <p class="text-gray-500 text-center">Inizia cliccando su "Aggiungi Tavolo" nella sidebar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURAZIONE TAVOLO -->
+    <div id="tableModal" class="modal-overlay hidden" onclick="if(event.target === this) closeTableModal()">
+        <div class="modal-content">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">⚙️ Configurazione Tavolo</h2>
+            
+            <div class="space-y-4">
+                <!-- Nome Tavolo -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Nome Tavolo</label>
+                    <input 
+                        type="text" 
+                        id="tableName" 
+                        placeholder="Es: Tavolo Reale, Tavolo VIP..."
+                    >
+                </div>
+
+                <!-- Numero Posti -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Numero Posti</label>
+                    <div class="flex gap-2">
+                        <input 
+                            type="number" 
+                            id="tableSeats" 
+                            placeholder="12"
+                            min="2"
+                            max="50"
+                            class="flex-1"
+                        >
+                        <div class="text-sm text-gray-500 bg-gray-100 px-3 py-2 rounded-lg">
+                            <span id="seatsPreview">6 / 6</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">💡 I posti verranno divisi in modo simmetrico sopra/sotto</p>
+                </div>
+
+                <!-- Preview colore -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Colore Accento</label>
+                    <div class="flex gap-2">
+                        <input 
+                            type="color" 
+                            id="tableColor" 
+                            value="#722C46"
+                            class="w-12 h-10 cursor-pointer rounded"
+                        >
+                        <div id="colorPreview" class="flex-1 rounded border-2 text-center py-2 font-semibold text-sm" 
+                             style="background-color: #722C46; border-color: #722C46; color: white;">
+                            Preview
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Note -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Note (Opzionale)</label>
+                    <textarea 
+                        id="tableNotes" 
+                        placeholder="Es: Tavolo principale, sedute preferenziali..."
+                        rows="2"
+                    ></textarea>
+                </div>
+
+                <!-- Pulsanti Azioni -->
+                <div class="flex gap-2 pt-4 border-t border-gray-200">
+                    <button onclick="saveTable()" class="btn-primary flex-1">
+                        Salva
+                    </button>
+                    <button onclick="closeTableModal()" class="btn-secondary flex-1">
+                        Annulla
+                    </button>
+                    <button 
+                        onclick="deleteTable()" 
+                        class="btn-danger" 
+                        id="deleteBtn"
+                        style="display: none;"
+                    >
+                        Elimina
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICHE -->
+    <div id="toastContainer"></div>
+
+    <!-- SCRIPT PRINCIPALE -->
+    <script>
+        // ============================================
+        // STATO APPLICAZIONE
+        // ============================================
+        let appState = {
+            tables: [],
+            guests: [],
+            nextTableId: 1,
+            currentEditTableId: null,
+        };
+
+        const STORAGE_KEY = 'weddingSeatingPlan';
+        const COLORS = ['#722C46', '#EC4899', '#8B5CF6', '#3B82F6', '#10B981', '#F59E0B', '#EF4444'];
+
+        // ============================================
+        // INIZIALIZZAZIONE
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            updateUI();
+            setupEventListeners();
+            renderTables();
+            renderUnassignedGuests();
+            updateStats();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('tableSeats').addEventListener('input', (e) => {
+                const seats = parseInt(e.target.value) || 0;
+                document.getElementById('seatsPreview').textContent = `${Math.floor(seats/2)} / ${Math.ceil(seats/2)}`;
+            });
+
+            document.getElementById('tableColor').addEventListener('input', (e) => {
+                document.getElementById('colorPreview').style.backgroundColor = e.target.value;
+                document.getElementById('colorPreview').style.borderColor = e.target.value;
+            });
+
+            // Tastiera - ESC per chiudere modal
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeTableModal();
+            });
+        }
+
+        // ============================================
+        // GESTIONE TAVOLI
+        // ============================================
+        function addTable() {
+            const newTable = {
+                id: appState.nextTableId++,
+                name: `Tavolo ${appState.tables.length + 1}`,
+                seats: 12,
+                color: COLORS[appState.tables.length % COLORS.length],
+                notes: '',
+                guestAssignments: {} // {seatIndex: guestName}
+            };
+            
+            appState.tables.push(newTable);
+            openTableModal(newTable.id);
+            saveToStorage();
+        }
+
+        function openTableModal(tableId) {
+            appState.currentEditTableId = tableId;
+            const table = appState.tables.find(t => t.id === tableId);
+            
+            if (table) {
+                document.getElementById('tableName').value = table.name;
+                document.getElementById('tableSeats').value = table.seats;
+                document.getElementById('tableColor').value = table.color;
+                document.getElementById('tableNotes').value = table.notes;
+                
+                // Aggiorna preview
+                document.getElementById('seatsPreview').textContent = `${Math.floor(table.seats/2)} / ${Math.ceil(table.seats/2)}`;
+                document.getElementById('colorPreview').style.backgroundColor = table.color;
+                document.getElementById('colorPreview').style.borderColor = table.color;
+                
+                // Mostra bottone elimina se è una modifica
+                document.getElementById('deleteBtn').style.display = tableId ? 'block' : 'none';
+            }
+            
+            document.getElementById('tableModal').classList.remove('hidden');
+        }
+
+        function closeTableModal() {
+            document.getElementById('tableModal').classList.add('hidden');
+            appState.currentEditTableId = null;
+        }
+
+        function saveTable() {
+            const tableId = appState.currentEditTableId;
+            const table = appState.tables.find(t => t.id === tableId);
+            
+            if (!table) return;
+            
+            const name = document.getElementById('tableName').value.trim();
+            const seats = parseInt(document.getElementById('tableSeats').value);
+            
+            if (!name) {
+                showToast('⚠️ Inserisci il nome del tavolo', 'error');
+                return;
+            }
+            
+            if (seats < 2 || seats > 50) {
+                showToast('⚠️ Il numero di posti deve essere tra 2 e 50', 'error');
+                return;
+            }
+            
+            table.name = name;
+            table.seats = seats;
+            table.color = document.getElementById('tableColor').value;
+            table.notes = document.getElementById('tableNotes').value;
+            
+            // Se il numero di posti è diminuito, rimuovi assegnazioni in eccesso
+            const maxSeatIndex = seats - 1;
+            for (let i = maxSeatIndex + 1; i < 100; i++) {
+                if (table.guestAssignments[i]) {
+                    const guest = table.guestAssignments[i];
+                    delete table.guestAssignments[i];
+                    if (!appState.guests.includes(guest)) {
+                        appState.guests.push(guest);
+                    }
+                }
+            }
+            
+            saveToStorage();
+            renderTables();
+            renderUnassignedGuests();
+            updateStats();
+            closeTableModal();
+            showToast('✅ Tavolo aggiornato', 'success');
+        }
+
+        function deleteTable() {
+            if (!confirm('Sei sicuro di voler eliminare questo tavolo? Gli ospiti assegnati torneranno nel non assegnati.')) {
+                return;
+            }
+            
+            const table = appState.tables.find(t => t.id === appState.currentEditTableId);
+            if (!table) return;
+            
+            // Riporta ospiti nei non assegnati
+            Object.values(table.guestAssignments).forEach(guest => {
+                if (!appState.guests.includes(guest)) {
+                    appState.guests.push(guest);
+                }
+            });
+            
+            appState.tables = appState.tables.filter(t => t.id !== appState.currentEditTableId);
+            saveToStorage();
+            renderTables();
+            renderUnassignedGuests();
+            updateStats();
+            closeTableModal();
+            showToast('🗑️ Tavolo eliminato', 'success');
+        }
+
+        // ============================================
+        // GESTIONE OSPITI
+        // ============================================
+        function importGuests() {
+            const input = document.getElementById('guestInput').value.trim();
+            
+            if (!input) {
+                showToast('⚠️ Incolla i nomi degli ospiti', 'error');
+                return;
+            }
+            
+            const newGuests = input
+                .split('\n')
+                .map(g => g.trim())
+                .filter(g => g.length > 0 && !appState.guests.includes(g));
+            
+            if (newGuests.length === 0) {
+                showToast('⚠️ Nessun ospite nuovo da aggiungere', 'info');
+                return;
+            }
+            
+            appState.guests.push(...newGuests);
+            document.getElementById('guestInput').value = '';
+            saveToStorage();
+            renderUnassignedGuests();
+            updateStats();
+            showToast(`✅ ${newGuests.length} ospiti aggiunti`, 'success');
+        }
+
+        function removeGuest(guest) {
+            appState.guests = appState.guests.filter(g => g !== guest);
+            
+            // Rimuovi da tutti i tavoli
+            appState.tables.forEach(table => {
+                Object.keys(table.guestAssignments).forEach(seatIdx => {
+                    if (table.guestAssignments[seatIdx] === guest) {
+                        delete table.guestAssignments[seatIdx];
+                    }
+                });
+            });
+            
+            saveToStorage();
+            renderTables();
+            renderUnassignedGuests();
+            updateStats();
+        }
+
+        // ============================================
+        // DRAG AND DROP
+        // ============================================
+        function makeGuestDraggable(element, guestName) {
+            element.draggable = true;
+            
+            element.addEventListener('dragstart', (e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('guestName', guestName);
+                e.dataTransfer.setData('source', 'unassigned');
+                element.classList.add('dragging');
+            });
+            
+            element.addEventListener('dragend', (e) => {
+                element.classList.remove('dragging');
+                document.querySelectorAll('.drag-over').forEach(el => {
+                    el.classList.remove('drag-over');
+                });
+            });
+        }
+
+        function makeSeatDroppable(element, tableId, seatIndex) {
+            element.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+                element.classList.add('drag-over');
+            });
+            
+            element.addEventListener('dragleave', (e) => {
+                element.classList.remove('drag-over');
+            });
+            
+            element.addEventListener('drop', (e) => {
+                e.preventDefault();
+                element.classList.remove('drag-over');
+                
+                const guestName = e.dataTransfer.getData('guestName');
+                const source = e.dataTransfer.getData('source');
+                
+                if (!guestName) return;
+                
+                const table = appState.tables.find(t => t.id === tableId);
+                if (!table) return;
+                
+                // Se il posto è occupato, scambia
+                if (table.guestAssignments[seatIndex]) {
+                    const occupiedGuest = table.guestAssignments[seatIndex];
+                    
+                    if (source === 'unassigned') {
+                        table.guestAssignments[seatIndex] = guestName;
+                        appState.guests = appState.guests.filter(g => g !== guestName);
+                        if (!appState.guests.includes(occupiedGuest)) {
+                            appState.guests.push(occupiedGuest);
+                        }
+                    }
+                } else {
+                    // Posto vuoto - assegna
+                    table.guestAssignments[seatIndex] = guestName;
+                    appState.guests = appState.guests.filter(g => g !== guestName);
+                }
+                
+                saveToStorage();
+                renderTables();
+                renderUnassignedGuests();
+                updateStats();
+                showToast(`✅ ${guestName} assegnato`, 'success');
+            });
+        }
+
+        function unassignGuest(tableId, seatIndex) {
+            const table = appState.tables.find(t => t.id === tableId);
+            if (!table) return;
+            
+            const guest = table.guestAssignments[seatIndex];
+            if (!guest) return;
+            
+            delete table.guestAssignments[seatIndex];
+            appState.guests.push(guest);
+            
+            saveToStorage();
+            renderTables();
+            renderUnassignedGuests();
+            updateStats();
+            showToast(`↩️ ${guest} rimosso`, 'info');
+        }
+
+        // ============================================
+        // RENDERING
+        // ============================================
+        function renderUnassignedGuests() {
+            const container = document.getElementById('unassignedList');
+            document.getElementById('unassignedCount').textContent = appState.guests.length;
+            
+            if (appState.guests.length === 0) {
+                container.innerHTML = '<p class="text-center text-gray-400 text-sm py-4">🎉 Tutti assegnati!</p>';
+                return;
+            }
+            
+            container.innerHTML = appState.guests.map(guest => `
+                <div class="guest-badge flex justify-between items-center" id="guest-${guest}">
+                    <span>👤 ${guest}</span>
+                    <button onclick="removeGuest('${guest.replace(/'/g, "\\'")}')" class="text-xs text-red-500 hover:text-red-700 font-bold">
+                        ✕
+                    </button>
+                </div>
+            `).join('');
+            
+            appState.guests.forEach(guest => {
+                makeGuestDraggable(document.getElementById(`guest-${guest}`), guest);
+            });
+        }
+
+        function renderTables() {
+            const container = document.getElementById('tablesContainer');
+            
+            if (appState.tables.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="text-6xl mb-4">🪑</div>
+                        <h2 class="text-2xl font-bold text-gray-800 mb-2">Nessun Tavolo Creato</h2>
+                        <p class="text-gray-500 text-center">Inizia cliccando su "Aggiungi Tavolo" nella sidebar</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = appState.tables.map(table => `
+                <div class="bg-white rounded-xl shadow-lg p-8 imperial-table">
+                    <!-- Header Tavolo -->
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b-2" style="border-color: ${table.color};">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">${table.name}</h2>
+                            ${table.notes ? `<p class="text-sm text-gray-500 mt-1">📝 ${table.notes}</p>` : ''}
+                        </div>
+                        <button 
+                            onclick="openTableModal(${table.id})" 
+                            class="p-3 rounded-lg transition-all hover:scale-110"
+                            style="background-color: ${table.color}20; color: ${table.color};"
+                        >
+                            ⚙️
+                        </button>
+                    </div>
+
+                    <!-- Sezione: Lato Sopra -->
+                    <div class="mb-8">
+                        <h3 class="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">⬆️ Lato Sopra (${Math.floor(table.seats/2)} posti)</h3>
+                        <div class="grid grid-cols-6 gap-2 mb-6">
+                            ${Array.from({length: Math.floor(table.seats/2)}).map((_, i) => {
+                                const guestName = table.guestAssignments[i] || '';
+                                return `
+                                    <div 
+                                        class="seat h-16 seat-${guestName ? 'occupied' : 'empty'}"
+                                        style="${guestName ? `background: linear-gradient(135deg, ${table.color}33, ${table.color}66); border-color: ${table.color};` : ''}"
+                                        id="seat-${table.id}-${i}"
+                                    >
+                                        <div class="seat-label" style="color: ${guestName ? table.color : ''};">
+                                            ${guestName || `<span class="text-gray-300">—</span>`}
+                                        </div>
+                                        ${guestName ? `<div class="remove-guest" onclick="unassignGuest(${table.id}, ${i})">✕</div>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Sezione: Lato Sotto -->
+                    <div>
+                        <h3 class="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">⬇️ Lato Sotto (${Math.ceil(table.seats/2)} posti)</h3>
+                        <div class="grid grid-cols-6 gap-2">
+                            ${Array.from({length: Math.ceil(table.seats/2)}).map((_, i) => {
+                                const seatIndex = Math.floor(table.seats/2) + i;
+                                const guestName = table.guestAssignments[seatIndex] || '';
+                                return `
+                                    <div 
+                                        class="seat h-16 seat-${guestName ? 'occupied' : 'empty'}"
+                                        style="${guestName ? `background: linear-gradient(135deg, ${table.color}33, ${table.color}66); border-color: ${table.color};` : ''}"
+                                        id="seat-${table.id}-${seatIndex}"
+                                    >
+                                        <div class="seat-label" style="color: ${guestName ? table.color : ''};">
+                                            ${guestName || `<span class="text-gray-300">—</span>`}
+                                        </div>
+                                        ${guestName ? `<div class="remove-guest" onclick="unassignGuest(${table.id}, ${seatIndex})">✕</div>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Info Tavolo -->
+                    <div class="mt-6 pt-4 border-t border-gray-200 flex justify-between text-xs text-gray-500">
+                        <span>Posti: ${Object.keys(table.guestAssignments).length} / ${table.seats}</span>
+                        <span>Riempimento: ${Math.round(Object.keys(table.guestAssignments).length / table.seats * 100)}%</span>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Setup drop zones per tutte le sedie
+            appState.tables.forEach(table => {
+                for (let i = 0; i < table.seats; i++) {
+                    const seatElement = document.getElementById(`seat-${table.id}-${i}`);
+                    if (seatElement) {
+                        makeSeatDroppable(seatElement, table.id, i);
+                    }
+                }
+            });
+        }
+
+        // ============================================
+        // STATISTICHE E UI
+        // ============================================
+        function updateStats() {
+            document.getElementById('tablesCount').textContent = appState.tables.length;
+            document.getElementById('totalGuests').textContent = 
+                appState.guests.length + 
+                appState.tables.reduce((sum, t) => sum + Object.keys(t.guestAssignments).length, 0);
+            
+            const totalSeats = appState.tables.reduce((sum, t) => sum + t.seats, 0);
+            const assignedSeats = appState.tables.reduce((sum, t) => sum + Object.keys(t.guestAssignments).length, 0);
+            document.getElementById('availableSeats').textContent = totalSeats;
+            
+            const fillPercentage = totalSeats > 0 ? Math.round(assignedSeats / totalSeats * 100) : 0;
+            document.getElementById('fillPercentage').textContent = fillPercentage + '%';
+        }
+
+        function updateUI() {
+            updateStats();
+        }
+
+        function toggleSidebar() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        }
+
+        // ============================================
+        // STORAGE
+        // ============================================
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        function loadFromStorage() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    appState = JSON.parse(stored);
+                } catch (e) {
+                    console.error('Errore caricamento storage', e);
+                    appState = {
+                        tables: [],
+                        guests: [],
+                        nextTableId: 1,
+                        currentEditTableId: null,
+                    };
+                }
+            }
+        }
+
+        // ============================================
+        // EXPORT E UTILITÀ
+        // ============================================
+        function exportJSON() {
+            const exportData = {
+                exportDate: new Date().toISOString(),
+                totalGuests: appState.guests.length + appState.tables.reduce((sum, t) => sum + Object.keys(t.guestAssignments).length, 0),
+                tables: appState.tables.map(table => ({
+                    name: table.name,
+                    totalSeats: table.seats,
+                    seatLayout: {
+                        top: Math.floor(table.seats / 2),
+                        bottom: Math.ceil(table.seats / 2)
+                    },
+                    assignments: Object.entries(table.guestAssignments).map(([seatIdx, guest]) => ({
+                        seat: parseInt(seatIdx) + 1,
+                        side: parseInt(seatIdx) < Math.floor(table.seats/2) ? 'top' : 'bottom',
+                        guest: guest
+                    })),
+                    notes: table.notes
+                })),
+                unassignedGuests: appState.guests
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `wedding-seating-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showToast('📥 File esportato', 'success');
+        }
+
+        function clearAll() {
+            if (!confirm('Sei sicuro? Tutti i dati verranno eliminati.')) {
+                return;
+            }
+            
+            appState = {
+                tables: [],
+                guests: [],
+                nextTableId: 1,
+                currentEditTableId: null,
+            };
+            
+            saveToStorage();
+            renderTables();
+            renderUnassignedGuests();
+            updateStats();
+            showToast('🗑️ Dati cancellati', 'info');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            
+            const colorMap = {
+                success: { border: '#10B981', text: '#059669' },
+                error: { border: '#EF4444', text: '#DC2626' },
+                info: { border: '#3B82F6', text: '#1D4ED8' }
+            };
+            
+            const colors = colorMap[type] || colorMap.info;
+            toast.style.borderColor = colors.border;
+            toast.style.color = colors.text;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
