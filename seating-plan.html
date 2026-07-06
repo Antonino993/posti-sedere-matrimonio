@@ -19,92 +19,92 @@
             --wine: #722C46;
             --accent: #EC4899;
         }
-
+ 
         * {
             font-family: 'Inter', sans-serif;
         }
-
+ 
         h1, h2, h3, h4, h5, h6 {
             font-family: 'Georgia', serif;
         }
-
+ 
         /* Scroll personalizzato */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
         }
-
+ 
         ::-webkit-scrollbar-track {
             background: var(--light);
         }
-
+ 
         ::-webkit-scrollbar-thumb {
             background: var(--gold);
             border-radius: 4px;
         }
-
+ 
         ::-webkit-scrollbar-thumb:hover {
             background: #C19B1A;
         }
-
+ 
         /* Badge ospiti - trascinabili */
         .guest-badge {
             @apply px-3 py-2 rounded-lg bg-white border-2 border-gray-200 cursor-move transition-all duration-200 hover:shadow-lg hover:border-gray-300;
             font-size: 0.875rem;
         }
-
+ 
         .guest-badge.dragging {
             @apply opacity-50 ring-2 ring-offset-2;
             ring-color: var(--gold);
         }
-
+ 
         /* Tavolo imperiale */
         .imperial-table {
             position: relative;
             transition: all 0.3s ease;
         }
-
+ 
         .imperial-table:hover {
             filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.15));
         }
-
+ 
         .imperial-table-body {
             fill: #FAFAF8;
             stroke: var(--dark);
             stroke-width: 2;
         }
-
+ 
         .imperial-table-accent {
             fill: none;
             stroke: var(--gold);
             stroke-width: 1.5;
             opacity: 0.7;
         }
-
+ 
         /* Sedie */
         .seat {
             cursor: pointer;
             transition: all 0.2s ease;
             position: relative;
         }
-
+ 
         .seat-empty {
             @apply bg-gray-100 border-2 border-dashed border-gray-300 rounded;
         }
-
+ 
         .seat-empty:hover {
             @apply bg-gray-50 border-gray-400;
         }
-
+ 
         .seat-occupied {
             @apply bg-gradient-to-br border-2 rounded;
             border-color: var(--wine);
         }
-
+ 
         .seat-occupied:hover {
             filter: brightness(0.95);
         }
-
+ 
         .seat-label {
             font-size: 0.65rem;
             font-weight: 600;
@@ -116,32 +116,32 @@
             word-break: break-word;
             padding: 2px;
         }
-
+ 
         .remove-guest {
             @apply absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs font-bold cursor-pointer transition-all hover:bg-red-600 hover:scale-110;
             opacity: 0;
         }
-
+ 
         .seat-occupied:hover .remove-guest {
             opacity: 1;
         }
-
+ 
         /* Configurazione tavolo - Modal */
         .modal-overlay {
             @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50;
             animation: fadeIn 0.2s ease-in-out;
         }
-
+ 
         .modal-content {
             @apply bg-white rounded-xl shadow-2xl p-8 w-full max-w-md;
             animation: slideUp 0.3s ease-out;
         }
-
+ 
         @keyframes fadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
         }
-
+ 
         @keyframes slideUp {
             from {
                 opacity: 0;
@@ -152,20 +152,20 @@
                 transform: translateY(0);
             }
         }
-
+ 
         /* Drag over feedback */
         .drag-over {
             @apply ring-2 ring-offset-2 bg-yellow-50;
             ring-color: var(--gold);
         }
-
+ 
         /* Toast notifiche */
         .toast {
             @apply fixed bottom-4 right-4 bg-white border-l-4 px-6 py-3 rounded shadow-lg z-40;
             border-color: var(--gold);
             animation: slideInRight 0.3s ease-out;
         }
-
+ 
         @keyframes slideInRight {
             from {
                 opacity: 0;
@@ -176,68 +176,68 @@
                 transform: translateX(0);
             }
         }
-
+ 
         /* Bottoni */
         .btn-primary {
             @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center gap-2;
             background-color: var(--gold);
             color: var(--dark);
         }
-
+ 
         .btn-primary:hover {
             background-color: #C19B1A;
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
         }
-
+ 
         .btn-secondary {
             @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200 bg-gray-200 text-gray-800 hover:bg-gray-300;
         }
-
+ 
         .btn-danger {
             @apply px-4 py-2 rounded-lg font-semibold transition-all duration-200 bg-red-500 text-white hover:bg-red-600;
         }
-
+ 
         /* Input personalizzato */
         input[type="text"],
         input[type="number"],
         textarea {
             @apply w-full px-3 py-2 border-2 border-gray-300 rounded-lg focus:outline-none transition-all duration-200;
         }
-
+ 
         input[type="text"]:focus,
         input[type="number"]:focus,
         textarea:focus {
             border-color: var(--gold);
             box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
         }
-
+ 
         /* Grid layout per tavoli */
         .tables-grid {
             @apply grid grid-cols-1 lg:grid-cols-2 gap-8 p-8;
         }
-
+ 
         /* Header elegante */
         .header-accent {
             height: 3px;
             background: linear-gradient(to right, var(--gold), var(--wine), var(--gold));
         }
-
+ 
         /* Sezione vuota */
         .empty-state {
             @apply flex flex-col items-center justify-center h-96 text-gray-400;
         }
-
+ 
         /* Animazione pulse per drag-over */
         @keyframes pulse-gold {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.7; }
         }
-
+ 
         .pulse-gold {
             animation: pulse-gold 1.5s ease-in-out infinite;
         }
-
+ 
         /* Responsive sidebar */
         @media (max-width: 1024px) {
             .sidebar {
@@ -251,11 +251,11 @@
                 transform: translateX(-100%);
                 transition: transform 0.3s ease;
             }
-
+ 
             .sidebar.active {
                 transform: translateX(0);
             }
-
+ 
             .main-content {
                 margin-left: 0;
             }
@@ -272,7 +272,7 @@
                 <p class="text-gray-300 text-sm">Tavoli Imperiali</p>
                 <div class="header-accent mt-4"></div>
             </div>
-
+ 
             <!-- Contenuto Scrollabile -->
             <div class="flex-1 overflow-y-auto p-6 space-y-6">
                 <!-- Sezione: Aggiungi Tavolo -->
@@ -282,7 +282,7 @@
                         <span>Aggiungi Tavolo</span>
                     </button>
                 </div>
-
+ 
                 <!-- Sezione: Importa Ospiti -->
                 <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
                     <h3 class="font-semibold text-gray-800 mb-2 text-sm">📋 Importa Ospiti</h3>
@@ -296,7 +296,7 @@
                         Importa
                     </button>
                 </div>
-
+ 
                 <!-- Sezione: Ospiti Non Assegnati -->
                 <div>
                     <div class="flex items-center justify-between mb-3">
@@ -307,7 +307,7 @@
                         <p class="text-center text-gray-400 text-sm py-4">Nessun ospite da assegnare</p>
                     </div>
                 </div>
-
+ 
                 <!-- Sezione: Statistiche -->
                 <div class="bg-gradient-to-br from-gray-100 to-gray-50 p-4 rounded-lg border border-gray-200">
                     <h3 class="font-semibold text-gray-800 mb-3 text-sm">📊 Statistiche</h3>
@@ -331,7 +331,7 @@
                         </div>
                     </div>
                 </div>
-
+ 
                 <!-- Sezione: Azioni -->
                 <div class="space-y-2 pt-4 border-t border-gray-200">
                     <button onclick="exportJSON()" class="btn-secondary w-full text-sm gap-2">
@@ -345,7 +345,7 @@
                 </div>
             </div>
         </div>
-
+ 
         <!-- AREA CANVAS PRINCIPALE -->
         <div class="main-content flex-1 overflow-auto bg-gradient-to-b from-gray-50 to-white relative">
             <!-- Header Mobile Toggle -->
@@ -356,7 +356,7 @@
             >
                 ☰
             </button>
-
+ 
             <!-- Tavoli Container -->
             <div id="tablesContainer" class="tables-grid">
                 <div class="empty-state">
@@ -367,7 +367,7 @@
             </div>
         </div>
     </div>
-
+ 
     <!-- MODAL CONFIGURAZIONE TAVOLO -->
     <div id="tableModal" class="modal-overlay hidden" onclick="if(event.target === this) closeTableModal()">
         <div class="modal-content">
@@ -383,7 +383,7 @@
                         placeholder="Es: Tavolo Reale, Tavolo VIP..."
                     >
                 </div>
-
+ 
                 <!-- Numero Posti -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Numero Posti</label>
@@ -402,7 +402,7 @@
                     </div>
                     <p class="text-xs text-gray-500 mt-1">💡 I posti verranno divisi in modo simmetrico sopra/sotto</p>
                 </div>
-
+ 
                 <!-- Preview colore -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Colore Accento</label>
@@ -419,7 +419,26 @@
                         </div>
                     </div>
                 </div>
-
+ 
+                <!-- Sedie per Riga -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Sedie per Riga (Layout)</label>
+                    <div class="flex gap-2">
+                        <input 
+                            type="number" 
+                            id="seatsPerRow" 
+                            placeholder="Auto"
+                            min="2"
+                            max="20"
+                            class="flex-1"
+                        >
+                        <div class="text-sm text-gray-600 bg-gray-100 px-3 py-2 rounded-lg font-semibold whitespace-nowrap">
+                            <span id="seatsPerRowPreview">Auto</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">💡 Lascia vuoto per calcolo automatico. Influenza l'allineamento verticale.</p>
+                </div>
+ 
                 <!-- Note -->
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">Note (Opzionale)</label>
@@ -429,7 +448,7 @@
                         rows="2"
                     ></textarea>
                 </div>
-
+ 
                 <!-- Pulsanti Azioni -->
                 <div class="flex gap-2 pt-4 border-t border-gray-200">
                     <button onclick="saveTable()" class="btn-primary flex-1">
@@ -450,10 +469,10 @@
             </div>
         </div>
     </div>
-
+ 
     <!-- TOAST NOTIFICHE -->
     <div id="toastContainer"></div>
-
+ 
     <!-- SCRIPT PRINCIPALE -->
     <script>
         // ============================================
@@ -465,10 +484,10 @@
             nextTableId: 1,
             currentEditTableId: null,
         };
-
+ 
         const STORAGE_KEY = 'weddingSeatingPlan';
         const COLORS = ['#722C46', '#EC4899', '#8B5CF6', '#3B82F6', '#10B981', '#F59E0B', '#EF4444'];
-
+ 
         // ============================================
         // INIZIALIZZAZIONE
         // ============================================
@@ -480,24 +499,55 @@
             renderUnassignedGuests();
             updateStats();
         });
-
+ 
         function setupEventListeners() {
             document.getElementById('tableSeats').addEventListener('input', (e) => {
                 const seats = parseInt(e.target.value) || 0;
                 document.getElementById('seatsPreview').textContent = `${Math.floor(seats/2)} / ${Math.ceil(seats/2)}`;
+                updateSeatsPerRowPreview();
             });
-
+ 
+            document.getElementById('seatsPerRow').addEventListener('input', (e) => {
+                updateSeatsPerRowPreview();
+            });
+ 
             document.getElementById('tableColor').addEventListener('input', (e) => {
                 document.getElementById('colorPreview').style.backgroundColor = e.target.value;
                 document.getElementById('colorPreview').style.borderColor = e.target.value;
             });
-
+ 
             // Tastiera - ESC per chiudere modal
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') closeTableModal();
             });
         }
-
+ 
+        // Calcola il preview del numero di sedie per riga
+        function updateSeatsPerRowPreview() {
+            const seats = parseInt(document.getElementById('tableSeats').value) || 0;
+            const customSeatsPerRow = parseInt(document.getElementById('seatsPerRow').value) || null;
+            const seatsPerSide = Math.floor(seats / 2);
+ 
+            if (customSeatsPerRow) {
+                const rows = Math.ceil(seatsPerSide / customSeatsPerRow);
+                document.getElementById('seatsPerRowPreview').textContent = `${customSeatsPerRow} col × ${rows} righe`;
+            } else {
+                const autoSeatsPerRow = calculateOptimalSeatsPerRow(seatsPerSide);
+                const rows = Math.ceil(seatsPerSide / autoSeatsPerRow);
+                document.getElementById('seatsPerRowPreview').textContent = `Auto: ${autoSeatsPerRow} col × ${rows} righe`;
+            }
+        }
+ 
+        // Calcola il numero ottimale di sedie per riga
+        function calculateOptimalSeatsPerRow(seatsPerSide) {
+            if (seatsPerSide <= 0) return 1;
+            
+            // Preferisce un layout il più quadrato possibile
+            // Ma massimo 15 colonne
+            const sqrt = Math.round(Math.sqrt(seatsPerSide));
+            return Math.max(2, Math.min(sqrt, 15));
+        }
+ 
         // ============================================
         // GESTIONE TAVOLI
         // ============================================
@@ -508,6 +558,7 @@
                 seats: 12,
                 color: COLORS[appState.tables.length % COLORS.length],
                 notes: '',
+                seatsPerRow: null, // null = auto-calculate
                 guestAssignments: {} // {seatIndex: guestName}
             };
             
@@ -515,7 +566,7 @@
             openTableModal(newTable.id);
             saveToStorage();
         }
-
+ 
         function openTableModal(tableId) {
             appState.currentEditTableId = tableId;
             const table = appState.tables.find(t => t.id === tableId);
@@ -525,11 +576,13 @@
                 document.getElementById('tableSeats').value = table.seats;
                 document.getElementById('tableColor').value = table.color;
                 document.getElementById('tableNotes').value = table.notes;
+                document.getElementById('seatsPerRow').value = table.seatsPerRow || '';
                 
                 // Aggiorna preview
                 document.getElementById('seatsPreview').textContent = `${Math.floor(table.seats/2)} / ${Math.ceil(table.seats/2)}`;
                 document.getElementById('colorPreview').style.backgroundColor = table.color;
                 document.getElementById('colorPreview').style.borderColor = table.color;
+                updateSeatsPerRowPreview();
                 
                 // Mostra bottone elimina se è una modifica
                 document.getElementById('deleteBtn').style.display = tableId ? 'block' : 'none';
@@ -537,12 +590,12 @@
             
             document.getElementById('tableModal').classList.remove('hidden');
         }
-
+ 
         function closeTableModal() {
             document.getElementById('tableModal').classList.add('hidden');
             appState.currentEditTableId = null;
         }
-
+ 
         function saveTable() {
             const tableId = appState.currentEditTableId;
             const table = appState.tables.find(t => t.id === tableId);
@@ -551,6 +604,7 @@
             
             const name = document.getElementById('tableName').value.trim();
             const seats = parseInt(document.getElementById('tableSeats').value);
+            const seatsPerRow = parseInt(document.getElementById('seatsPerRow').value) || null;
             
             if (!name) {
                 showToast('⚠️ Inserisci il nome del tavolo', 'error');
@@ -562,10 +616,16 @@
                 return;
             }
             
+            if (seatsPerRow && (seatsPerRow < 2 || seatsPerRow > 20)) {
+                showToast('⚠️ Sedie per riga deve essere tra 2 e 20', 'error');
+                return;
+            }
+            
             table.name = name;
             table.seats = seats;
             table.color = document.getElementById('tableColor').value;
             table.notes = document.getElementById('tableNotes').value;
+            table.seatsPerRow = seatsPerRow;
             
             // Se il numero di posti è diminuito, rimuovi assegnazioni in eccesso
             const maxSeatIndex = seats - 1;
@@ -586,7 +646,7 @@
             closeTableModal();
             showToast('✅ Tavolo aggiornato', 'success');
         }
-
+ 
         function deleteTable() {
             if (!confirm('Sei sicuro di voler eliminare questo tavolo? Gli ospiti assegnati torneranno nel non assegnati.')) {
                 return;
@@ -610,7 +670,7 @@
             closeTableModal();
             showToast('🗑️ Tavolo eliminato', 'success');
         }
-
+ 
         // ============================================
         // GESTIONE OSPITI
         // ============================================
@@ -639,7 +699,7 @@
             updateStats();
             showToast(`✅ ${newGuests.length} ospiti aggiunti`, 'success');
         }
-
+ 
         function removeGuest(guest) {
             appState.guests = appState.guests.filter(g => g !== guest);
             
@@ -657,7 +717,7 @@
             renderUnassignedGuests();
             updateStats();
         }
-
+ 
         // ============================================
         // DRAG AND DROP
         // ============================================
@@ -678,7 +738,7 @@
                 });
             });
         }
-
+ 
         function makeSeatDroppable(element, tableId, seatIndex) {
             element.addEventListener('dragover', (e) => {
                 e.preventDefault();
@@ -726,7 +786,7 @@
                 showToast(`✅ ${guestName} assegnato`, 'success');
             });
         }
-
+ 
         function unassignGuest(tableId, seatIndex) {
             const table = appState.tables.find(t => t.id === tableId);
             if (!table) return;
@@ -743,7 +803,7 @@
             updateStats();
             showToast(`↩️ ${guest} rimosso`, 'info');
         }
-
+ 
         // ============================================
         // RENDERING
         // ============================================
@@ -769,7 +829,7 @@
                 makeGuestDraggable(document.getElementById(`guest-${guest}`), guest);
             });
         }
-
+ 
         function renderTables() {
             const container = document.getElementById('tablesContainer');
             
@@ -784,7 +844,13 @@
                 return;
             }
             
-            container.innerHTML = appState.tables.map(table => `
+            container.innerHTML = appState.tables.map(table => {
+                // Calcola il numero ottimale di sedie per riga
+                const seatsPerSide = Math.floor(table.seats / 2);
+                const seatsPerRow = table.seatsPerRow || calculateOptimalSeatsPerRow(seatsPerSide);
+                const gridStyle = `display: grid; grid-template-columns: repeat(${seatsPerRow}, 1fr); gap: 8px;`;
+                
+                return `
                 <div class="bg-white rounded-xl shadow-lg p-8 imperial-table">
                     <!-- Header Tavolo -->
                     <div class="flex items-center justify-between mb-6 pb-4 border-b-2" style="border-color: ${table.color};">
@@ -800,11 +866,11 @@
                             ⚙️
                         </button>
                     </div>
-
+ 
                     <!-- Sezione: Lato Sopra -->
                     <div class="mb-8">
                         <h3 class="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">⬆️ Lato Sopra (${Math.floor(table.seats/2)} posti)</h3>
-                        <div class="grid grid-cols-6 gap-2 mb-6">
+                        <div style="${gridStyle}">
                             ${Array.from({length: Math.floor(table.seats/2)}).map((_, i) => {
                                 const guestName = table.guestAssignments[i] || '';
                                 return `
@@ -822,11 +888,11 @@
                             }).join('')}
                         </div>
                     </div>
-
+ 
                     <!-- Sezione: Lato Sotto -->
                     <div>
                         <h3 class="text-sm font-semibold text-gray-500 mb-3 uppercase tracking-wide">⬇️ Lato Sotto (${Math.ceil(table.seats/2)} posti)</h3>
-                        <div class="grid grid-cols-6 gap-2">
+                        <div style="${gridStyle}">
                             ${Array.from({length: Math.ceil(table.seats/2)}).map((_, i) => {
                                 const seatIndex = Math.floor(table.seats/2) + i;
                                 const guestName = table.guestAssignments[seatIndex] || '';
@@ -845,14 +911,14 @@
                             }).join('')}
                         </div>
                     </div>
-
+ 
                     <!-- Info Tavolo -->
                     <div class="mt-6 pt-4 border-t border-gray-200 flex justify-between text-xs text-gray-500">
                         <span>Posti: ${Object.keys(table.guestAssignments).length} / ${table.seats}</span>
                         <span>Riempimento: ${Math.round(Object.keys(table.guestAssignments).length / table.seats * 100)}%</span>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
             
             // Setup drop zones per tutte le sedie
             appState.tables.forEach(table => {
@@ -864,7 +930,7 @@
                 }
             });
         }
-
+ 
         // ============================================
         // STATISTICHE E UI
         // ============================================
@@ -881,22 +947,22 @@
             const fillPercentage = totalSeats > 0 ? Math.round(assignedSeats / totalSeats * 100) : 0;
             document.getElementById('fillPercentage').textContent = fillPercentage + '%';
         }
-
+ 
         function updateUI() {
             updateStats();
         }
-
+ 
         function toggleSidebar() {
             document.querySelector('.sidebar').classList.toggle('active');
         }
-
+ 
         // ============================================
         // STORAGE
         // ============================================
         function saveToStorage() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         }
-
+ 
         function loadFromStorage() {
             const stored = localStorage.getItem(STORAGE_KEY);
             if (stored) {
@@ -913,7 +979,7 @@
                 }
             }
         }
-
+ 
         // ============================================
         // EXPORT E UTILITÀ
         // ============================================
@@ -952,7 +1018,7 @@
             
             showToast('📥 File esportato', 'success');
         }
-
+ 
         function clearAll() {
             if (!confirm('Sei sicuro? Tutti i dati verranno eliminati.')) {
                 return;
@@ -971,7 +1037,7 @@
             updateStats();
             showToast('🗑️ Dati cancellati', 'info');
         }
-
+ 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
@@ -999,3 +1065,4 @@
     </script>
 </body>
 </html>
+ 
