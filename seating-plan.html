@@ -334,6 +334,10 @@
 
                 <!-- Sezione: Azioni -->
                 <div class="space-y-2 pt-4 border-t border-gray-200">
+                    <button onclick="openInteractiveView()" class="btn-primary w-full text-sm gap-2" style="background-color: #3B82F6;">
+                        <span>📱</span>
+                        <span>Visualizza Tablet</span>
+                    </button>
                     <button onclick="printForStaff()" class="btn-primary w-full text-sm gap-2" style="background-color: #10B981;">
                         <span>🖨️</span>
                         <span>Stampa Camerieri</span>
@@ -987,6 +991,337 @@
         // ============================================
         // EXPORT E UTILITÀ
         // ============================================
+
+        // VISUALIZZAZIONE INTERATTIVA PER TABLET - Con scroll orizzontale
+        function openInteractiveView() {
+            if (appState.tables.length === 0) {
+                showToast('⚠️ Nessun tavolo da visualizzare', 'error');
+                return;
+            }
+
+            const currentDate = new Date().toLocaleDateString('it-IT', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric'
+            });
+
+            const htmlContent = `
+            <!DOCTYPE html>
+            <html lang="it">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+                <title>Piano Seating - Tablet View</title>
+                <style>
+                    * {
+                        margin: 0;
+                        padding: 0;
+                        box-sizing: border-box;
+                    }
+                    html, body {
+                        width: 100%;
+                        height: 100%;
+                        background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+                        font-family: Arial, sans-serif;
+                        overflow-x: hidden;
+                    }
+                    body {
+                        padding: 15px;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 15px;
+                    }
+                    .header {
+                        text-align: center;
+                        background: white;
+                        padding: 20px;
+                        border-radius: 12px;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                        border-bottom: 4px solid #3B82F6;
+                    }
+                    .header h1 {
+                        font-size: 28px;
+                        color: #1F2937;
+                        margin-bottom: 5px;
+                    }
+                    .header p {
+                        color: #666;
+                        font-size: 14px;
+                    }
+                    .tables-container {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 20px;
+                        flex: 1;
+                        overflow-y: auto;
+                    }
+                    .table-card {
+                        background: white;
+                        border-radius: 12px;
+                        box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+                        padding: 15px;
+                        border-left: 5px solid;
+                    }
+                    .table-header {
+                        padding-bottom: 12px;
+                        margin-bottom: 15px;
+                        border-bottom: 3px solid;
+                    }
+                    .table-name {
+                        font-size: 22px;
+                        font-weight: bold;
+                        color: #1F2937;
+                        margin-bottom: 3px;
+                    }
+                    .table-info {
+                        font-size: 12px;
+                        color: #666;
+                    }
+                    .seats-section {
+                        margin-bottom: 15px;
+                    }
+                    .section-title {
+                        font-size: 13px;
+                        font-weight: bold;
+                        color: #333;
+                        margin-bottom: 10px;
+                        display: flex;
+                        align-items: center;
+                        gap: 8px;
+                    }
+                    .seats-row {
+                        display: flex;
+                        gap: 8px;
+                        overflow-x: auto;
+                        padding-bottom: 10px;
+                        -webkit-overflow-scrolling: touch;
+                    }
+                    .seats-row::-webkit-scrollbar {
+                        height: 6px;
+                    }
+                    .seats-row::-webkit-scrollbar-track {
+                        background: #f1f1f1;
+                        border-radius: 3px;
+                    }
+                    .seats-row::-webkit-scrollbar-thumb {
+                        background: #888;
+                        border-radius: 3px;
+                    }
+                    .seats-row::-webkit-scrollbar-thumb:hover {
+                        background: #555;
+                    }
+                    .seat {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        justify-content: center;
+                        min-width: 90px;
+                        width: 90px;
+                        height: 90px;
+                        border: 2px solid #333;
+                        border-radius: 4px;
+                        padding: 8px;
+                        flex-shrink: 0;
+                        font-weight: bold;
+                        text-align: center;
+                        font-size: 13px;
+                        line-height: 1.2;
+                        overflow: hidden;
+                        word-wrap: break-word;
+                    }
+                    .seat-occupied {
+                        background-color: #d4edda;
+                        border-color: #28a745;
+                        color: #155724;
+                    }
+                    .seat-empty {
+                        background-color: #fff3cd;
+                        border-color: #ffc107;
+                        color: #997404;
+                    }
+                    .seat-number {
+                        font-size: 11px;
+                        opacity: 0.7;
+                        margin-bottom: 3px;
+                    }
+                    .seat-name {
+                        font-size: 13px;
+                        font-weight: bold;
+                        min-height: 40px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                    .table-notes {
+                        font-size: 12px;
+                        color: #666;
+                        font-style: italic;
+                        margin-top: 12px;
+                        padding-top: 10px;
+                        border-top: 1px solid #ddd;
+                    }
+                    .footer {
+                        background: white;
+                        padding: 15px;
+                        border-radius: 12px;
+                        text-align: center;
+                        font-size: 12px;
+                        color: #666;
+                        border-top: 2px solid #e9ecef;
+                        margin-top: auto;
+                    }
+                    .legend {
+                        background: white;
+                        padding: 15px;
+                        border-radius: 12px;
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                        border-left: 5px solid #8B5CF6;
+                    }
+                    .legend-title {
+                        font-size: 14px;
+                        font-weight: bold;
+                        margin-bottom: 10px;
+                    }
+                    .legend-items {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 8px;
+                    }
+                    .legend-item {
+                        display: flex;
+                        align-items: center;
+                        gap: 10px;
+                        font-size: 12px;
+                    }
+                    .legend-box {
+                        width: 30px;
+                        height: 30px;
+                        border: 2px solid;
+                        border-radius: 3px;
+                        flex-shrink: 0;
+                    }
+                    .legend-occupied {
+                        background-color: #d4edda;
+                        border-color: #28a745;
+                    }
+                    .legend-empty {
+                        background-color: #fff3cd;
+                        border-color: #ffc107;
+                    }
+                    .tips {
+                        background: #e3f2fd;
+                        border-left: 4px solid #2196F3;
+                        padding: 12px;
+                        border-radius: 4px;
+                        font-size: 12px;
+                        color: #1565c0;
+                        margin-top: 10px;
+                    }
+                    @media (max-width: 600px) {
+                        .header h1 {
+                            font-size: 22px;
+                        }
+                        .seat {
+                            min-width: 80px;
+                            width: 80px;
+                            height: 80px;
+                            font-size: 12px;
+                        }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>💍 Piano Seating</h1>
+                    <p>Visualizzazione Interattiva - ${currentDate}</p>
+                </div>
+
+                <div class="tables-container">
+                    ${appState.tables.map((table, tableIndex) => {
+                        const seatsPerSide = Math.floor(table.seats / 2);
+                        const seatsBelow = Math.ceil(table.seats / 2);
+
+                        return `
+                        <div class="table-card" style="border-left-color: ${table.color}">
+                            <div class="table-header" style="border-color: ${table.color}">
+                                <div class="table-name">${table.name}</div>
+                                <div class="table-info">
+                                    ${table.seats} posti totali
+                                </div>
+                            </div>
+
+                            <div class="seats-section">
+                                <div class="section-title">⬆️ LATO SOPRA (${seatsPerSide} posti)</div>
+                                <div class="seats-row">
+                                    ${Array.from({length: seatsPerSide}).map((_, i) => {
+                                        const guestName = table.guestAssignments[i];
+                                        const seatClass = guestName ? 'seat-occupied' : 'seat-empty';
+                                        const displayName = guestName || '—';
+                                        return `
+                                        <div class="seat ${seatClass}">
+                                            <div class="seat-number">Pos. ${i + 1}</div>
+                                            <div class="seat-name">${displayName}</div>
+                                        </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            <div class="seats-section">
+                                <div class="section-title">⬇️ LATO SOTTO (${seatsBelow} posti)</div>
+                                <div class="seats-row">
+                                    ${Array.from({length: seatsBelow}).map((_, i) => {
+                                        const seatIndex = seatsPerSide + i;
+                                        const guestName = table.guestAssignments[seatIndex];
+                                        const seatClass = guestName ? 'seat-occupied' : 'seat-empty';
+                                        const displayName = guestName || '—';
+                                        return `
+                                        <div class="seat ${seatClass}">
+                                            <div class="seat-number">Pos. ${seatIndex + 1}</div>
+                                            <div class="seat-name">${displayName}</div>
+                                        </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
+                            ${table.notes ? `<div class="table-notes">📝 ${table.notes}</div>` : ''}
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="legend">
+                    <div class="legend-title">📋 LEGENDA</div>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <div class="legend-box legend-occupied"></div>
+                            <span><strong>VERDE</strong> = Ospite assegnato</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-box legend-empty"></div>
+                            <span><strong>GIALLO</strong> = Sedia libera</span>
+                        </div>
+                    </div>
+                    <div class="tips">
+                        💡 <strong>Come usare:</strong> Scorri orizzontalmente per vedere tutti gli ospiti. Ogni quadratino è un posto a sedere.
+                    </div>
+                </div>
+
+                <div class="footer">
+                    Salvato il ${currentDate} | Aperto da tablet/smartphone
+                </div>
+            </body>
+            </html>
+            `;
+
+            // Apri in una nuova finestra
+            const viewWindow = window.open('', '_blank');
+            viewWindow.document.write(htmlContent);
+            viewWindow.document.close();
+
+            showToast('📱 Visualizzazione interattiva aperta', 'success');
+        }
 
         // STAMPA PER CAMERIERI - Layout Landscape Ottimizzato
         function printForStaff() {
