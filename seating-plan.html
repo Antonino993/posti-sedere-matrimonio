@@ -342,10 +342,17 @@
                         <span>🖨️</span>
                         <span>Stampa Camerieri</span>
                     </button>
-                    <button onclick="exportJSON()" class="btn-secondary w-full text-sm gap-2">
-                        <span>📥</span>
-                        <span>Esporta JSON</span>
-                    </button>
+                    <div class="flex gap-2">
+                        <button onclick="downloadAppState()" class="btn-primary flex-1 text-sm gap-2" style="background-color: #F59E0B;">
+                            <span>📥</span>
+                            <span>Esporta</span>
+                        </button>
+                        <button onclick="document.getElementById('importFile').click()" class="btn-primary flex-1 text-sm gap-2" style="background-color: #8B5CF6;">
+                            <span>📤</span>
+                            <span>Importa</span>
+                        </button>
+                        <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importAppState(event)">
+                    </div>
                     <button onclick="clearAll()" class="btn-danger w-full text-sm gap-2">
                         <span>🗑️</span>
                         <span>Cancella Tutto</span>
@@ -1617,27 +1624,24 @@
             showToast('🖨️ Aprendo stampa...', 'success');
         }
 
-        function exportJSON() {
+        // ============================================
+        // EXPORT E IMPORT - BACKUP COMPLETO
+        // ============================================
+
+        // ESPORTA - Scarica tutto lo stato dell'app
+        function downloadAppState() {
             const exportData = {
+                version: '2.3',
                 exportDate: new Date().toISOString(),
-                totalGuests: appState.guests.length + appState.tables.reduce((sum, t) => sum + Object.keys(t.guestAssignments).length, 0),
-                tables: appState.tables.map(table => ({
-                    name: table.name,
-                    totalSeats: table.seats,
-                    seatLayout: {
-                        top: Math.floor(table.seats / 2),
-                        bottom: Math.ceil(table.seats / 2)
-                    },
-                    assignments: Object.entries(table.guestAssignments).map(([seatIdx, guest]) => ({
-                        seat: parseInt(seatIdx) + 1,
-                        side: parseInt(seatIdx) < Math.floor(table.seats/2) ? 'top' : 'bottom',
-                        guest: guest
-                    })),
-                    notes: table.notes
-                })),
-                unassignedGuests: appState.guests
+                metadata: {
+                    totalTables: appState.tables.length,
+                    totalGuests: appState.guests.length + 
+                                 appState.tables.reduce((sum, t) => sum + Object.keys(t.guestAssignments).length, 0),
+                    totalSeats: appState.tables.reduce((sum, t) => sum + t.seats, 0)
+                },
+                data: appState
             };
-            
+
             const dataStr = JSON.stringify(exportData, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -1650,7 +1654,86 @@
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
             
-            showToast('📥 File esportato', 'success');
+            showToast('📥 Piano seating esportato! Condividi il file alla sala.', 'success');
+        }
+
+        // IMPORTA - Carica da file JSON
+        function importAppState(event) {
+            const file = event.target.files[0];
+            
+            if (!file) {
+                showToast('⚠️ Nessun file selezionato', 'error');
+                return;
+            }
+
+            // Valida che sia un JSON
+            if (!file.name.endsWith('.json')) {
+                showToast('⚠️ Il file deve essere un .json', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            
+            reader.onload = (e) => {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    // Validazione base
+                    if (!importedData.data || !importedData.data.tables) {
+                        showToast('⚠️ File non valido o corrotto', 'error');
+                        return;
+                    }
+
+                    // Chiedi conferma prima di sovrascrivere
+                    if (appState.tables.length > 0 || appState.guests.length > 0) {
+                        if (!confirm('Hai già dati nell\'app. Vuoi sostituirli con il file importato?\n\nNota: I dati attuali saranno persi.')) {
+                            showToast('❌ Importazione annullata', 'info');
+                            document.getElementById('importFile').value = '';
+                            return;
+                        }
+                    }
+
+                    // Ripristina lo stato
+                    appState = importedData.data;
+                    
+                    // Salva nel localStorage
+                    saveToStorage();
+                    
+                    // Aggiorna UI
+                    renderTables();
+                    renderUnassignedGuests();
+                    updateStats();
+                    
+                    // Feedback
+                    const totalGuests = importedData.metadata.totalGuests;
+                    const tables = importedData.metadata.totalTables;
+                    
+                    showToast(
+                        `✅ Importazione riuscita!\n${tables} tavoli • ${totalGuests} ospiti caricati`,
+                        'success'
+                    );
+                    
+                    // Resetta input file
+                    document.getElementById('importFile').value = '';
+                    
+                } catch (error) {
+                    console.error('Errore parsing JSON:', error);
+                    showToast('❌ Errore nel caricamento del file. Verifica che sia un file valido.', 'error');
+                    document.getElementById('importFile').value = '';
+                }
+            };
+
+            reader.onerror = () => {
+                showToast('❌ Errore nella lettura del file', 'error');
+                document.getElementById('importFile').value = '';
+            };
+
+            reader.readAsText(file);
+        }
+
+        // EXPORT LEGACY (rimane per compatibilità)
+        function exportJSON() {
+            downloadAppState();
         }
 
         function clearAll() {
